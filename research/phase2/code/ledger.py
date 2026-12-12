@@ -98,9 +98,10 @@ def assess():
         d = r.get("decision", {})
         buy = d.get("measure", False)
         win = gain(p, sc) > 1
-        correct = lambda key, ms: int(
-            d.get(key) == ("faster" if gain(p, sc, ms) > 1 else "slower")
-        )
+
+        def correct(key, ms):
+            return int(d.get(key) == ("faster" if gain(p, sc, ms) > 1 else "slower"))
+
         rows.append(
             dict(
                 p=p,
@@ -149,7 +150,7 @@ def assess():
                 seconds=st.mean(z["sec"] for z in subset),
             )
             results.append(out)
-            print(*(round(z, 4) if type(z) == float else z for z in out.values()))
+            print(*(round(z, 4) if isinstance(z, float) else z for z in out.values()))
     write_csv(R / "retrieval_summary.csv", results)
     print("probability of positive support", st.mean(gain(p, 0) > 1 for p in EARLY))
     print(

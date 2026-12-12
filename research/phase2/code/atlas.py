@@ -144,12 +144,13 @@ def snapshot(sha, t, ref=None):
 
 
 def generate():
+    R.mkdir(parents=True, exist_ok=True)
     S.mkdir(parents=True, exist_ok=True)
     meta, requests, cache = index()
     write_csv(R / "points.csv", meta)
     out = R / "builds.jsonl"
     done = (
-        {json.loads(l)["sha"] for l in out.read_text().splitlines()}
+        {json.loads(line)["sha"] for line in out.read_text().splitlines()}
         if out.exists()
         else set()
     )

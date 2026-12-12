@@ -1,0 +1,35 @@
+small,large,sections,mismatch,names
+d29,d29_u3,24,0,
+d29_u3,d29,24,0,
+d30,d30_u3,24,0,
+d30_u3,d30,24,0,
+d32,d32_u3,24,0,
+d32_u3,d32,24,0,
+d33,d33_u3,24,0,
+d33_u3,d33,24,0,
+d37,d37_u3,24,0,
+d37_u3,d37,24,0,
+d39,d39_u3,24,0,
+d39_u3,d39,24,0,
+d40,d40_u3,24,0,
+d40_u3,d40,24,0,
+d42,d42_u3,24,0,
+d42_u3,d42,24,0,
+d43,d43_u3,24,0,
+d43_u3,d43,24,0,
+d44_u1,d44,24,2,.nv.info._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16 .text._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d44,d44_u1,24,1,.text._Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d56_u1,d56,24,2,.nv.info._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16 .text._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d56,d56_u1,24,2,.nv.info._Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16 .text._Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d57_u1,d57,24,2,.nv.info._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16 .text._Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d57,d57_u1,24,2,.nv.info._Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16 .text._Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16
+d40_u1_scan,d40_u3_scan,24,0,
+d40_u3_scan,d40_u1_scan,24,0,
+d42_u1_scan,d42_u3_scan,24,0,
+d42_u3_scan,d42_u1_scan,24,0,
+long_down-21-retire-0,d43_u3_scan,24,0,
+d43_u3_scan,long_down-21-retire-0,24,0,
+d44_u1_scan,d44_u3_scan,24,0,
+d44_u3_scan,d44_u1_scan,24,0,
+d56_u1_scan,d56_u3_scan,24,0,
+d56_u3_scan,d56_u1_scan,24,0,

@@ -1,0 +1,11 @@
+--- a/kernel.cu
++++ b/kernel.cu
+@@ -442,7 +442,7 @@
+       }
+ 
+     // Three K stages; the dequant is the only change from the M0 baseline here.
+-#pragma unroll 1
++#pragma unroll (BM == 8 ? 1 : 3)
+     for (int s = 0; s < 3; ++s) {
+       if (s < 2) {
+         cp_wait<1>();

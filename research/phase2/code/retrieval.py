@@ -33,7 +33,7 @@ def cases():
             q = make(p, "history").split("Answer only JSON with fields order")[0]
             lines = q.splitlines()
             examples = lines[-6:]
-            assert all("speedup small" in l for l in examples)
+            assert all("speedup small" in line for line in examples)
             q = "\n".join(lines[:-7])
             a, b = arms(p, sc)
             if sc:

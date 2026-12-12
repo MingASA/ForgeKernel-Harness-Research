@@ -65,7 +65,10 @@ def effects():
         for p in parents:
             for scan in range(1 + (p in PARENTS)):
                 a, b = arms(p, scan)
-                ratio = lambda ss, ms=MS: t(a, ss, ms) / t(b, ss, ms)
+
+                def ratio(ss, ms=MS):
+                    return t(a, ss, ms) / t(b, ss, ms)
+
                 small, large = choose([a, b], MS[:2]), choose([a, b], MS[2:])
                 winner = choose([a, b])
                 ok = small == large or any(

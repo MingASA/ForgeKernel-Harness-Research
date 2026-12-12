@@ -22,7 +22,10 @@ def run():
         if z["axis"] != "stageU" or z["base"] != "1":
             continue
         text = (WORK / "build" / z["sha"] / "kernel.cu").read_text()
-        repl = lambda m: m[1] + " " + m[3]
+
+        def repl(m):
+            return m[1] + " " + m[3]
+
         exp = D.sub(repl, text)
         sh = digest(exp.encode())
         refs[z["archive"]] = [

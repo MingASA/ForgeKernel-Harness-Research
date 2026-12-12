@@ -6,11 +6,10 @@ import re
 
 from atlas import D as ORIGINAL
 from atlas import R, S, snapshot
-
-D = re.compile(ORIGINAL.pattern.replace("(1)", "([13])"))
 from common import OUT, WORK, digest
 from panel import PARENTS, name
 
+D = re.compile(ORIGINAL.pattern.replace("(1)", "([13])"))
 EARLY = [29, 30, 32, 33, 37, 39]
 LATE = [40, 42, 43, 44, 56, 57]
 
@@ -46,7 +45,10 @@ def make(j):
         return src
 
     x, y = get(sa), get(sb)
-    body = lambda t: D.sub(lambda m: m[1], t)
+
+    def body(t):
+        return D.sub(lambda m: m[1], t)
+
     assert body(x) == body(y) and x != y and len(D.findall(x)) == 1
     assert D.search(x)[3] == "3"
     suffix = " (BM == 8 ? " + ("3 : 1)" if invert else "1 : 3)")

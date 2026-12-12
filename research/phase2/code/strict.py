@@ -26,7 +26,7 @@ def prepare():
         if mode == "local":
             lines = q.splitlines()
             assert len(lines[-6:]) == 6 and all(
-                "speedup small" in l for l in lines[-6:]
+                "speedup small" in line for line in lines[-6:]
             )
             nearest = min(
                 range(6),

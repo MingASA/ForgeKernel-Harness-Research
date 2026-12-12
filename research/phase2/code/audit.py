@@ -59,9 +59,10 @@ def run():
             )
         )
         if z["small"] == "d30":
-            source = lambda s: (
-                (get(s) / "kernel.cu").read_text().splitlines(keepends=True)
-            )
+
+            def source(s):
+                return (get(s) / "kernel.cu").read_text().splitlines(keepends=True)
+
             changes = difflib.unified_diff(
                 source(a),
                 source(z["sha"]),

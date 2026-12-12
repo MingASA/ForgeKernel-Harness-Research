@@ -73,14 +73,14 @@ def check():
         c = run(policy)
         print(
             label,
-            sum(k * v for (k, l), v in c.items()) / 518400,
-            sum(l * v for (k, l), v in c.items()) / 518400,
-            sum(v for (k, l), v in c.items() if l == 0) / 518400,
+            sum(k * v for (k, missed), v in c.items()) / 518400,
+            sum(missed * v for (k, missed), v in c.items()) / 518400,
+            sum(v for (k, missed), v in c.items() if missed == 0) / 518400,
             flush=True,
         )
         result.extend(
-            dict(policy=label, tests=k, misses=l, orders=n)
-            for (k, l), n in sorted(c.items())
+            dict(policy=label, tests=k, misses=missed, orders=n)
+            for (k, missed), n in sorted(c.items())
         )
     write_csv(R / "permutations.csv", result)
 
