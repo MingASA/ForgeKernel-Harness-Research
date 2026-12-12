@@ -90,7 +90,7 @@ def generate(req):
                 answer="\n".join(c["text"] for c in reply["content"] if c["type"]=="text"))
 
 
-def run(directory, dest, count, cap, jobs):
+def run(directory, dest, count, cap, jobs, mode='high'):
     dest.mkdir(parents=True,exist_ok=True)
     order = [(i,p) for i in range(count) for p in sorted(directory.glob("*.json"))]
     random.Random(241203).shuffle(order)
@@ -104,8 +104,11 @@ def run(directory, dest, count, cap, jobs):
             return
         request = {"model":MODEL,"max_tokens":cap,"thinking":{"type":"enabled","budget_tokens":min(16000,cap-1)},
                    "output_config":{"effort":"high"},"messages":[{"role":"user","content":prompt}]}
+        if mode=='off':
+            request['thinking']={'type':'disabled'}
+            del request['output_config']
         start=time.monotonic()
-        rec=dict(**info,rep=i,cap=cap,started=datetime.datetime.now(datetime.UTC).isoformat(),errors=[])
+        rec=dict(**info,rep=i,cap=cap,mode=mode,started=datetime.datetime.now(datetime.UTC).isoformat(),errors=[])
         for _ in range(2):
             try:
                 rec.update(generate(request))
@@ -128,8 +131,9 @@ if __name__ == '__main__':
     parser.add_argument('--reps',type=int,default=2)
     parser.add_argument('--cap',type=int,default=6144)
     parser.add_argument('--workers',type=int,default=5)
+    parser.add_argument('--thinking',choices=['off','high'],default='high')
     a=parser.parse_args()
     if a.mode=='seal':
         seal(a.packet)
     else:
-        run(a.packet,a.dest,a.reps,a.cap,a.workers)
+        run(a.packet,a.dest,a.reps,a.cap,a.workers,a.thinking)
