@@ -1751,6 +1751,11 @@ def _ncu_profiler(ctx: LoopContext, branch: str, *, correctness: bool) -> dict:
     yields no NCU legitimately, so it is not retried. Neither is a launch target that
     cannot start on the image (loop/job_env.py): the retry would replay the same
     import error, and the empty digest is the job's blindness, not the kernel's."""
+    from os import getenv
+
+    if getenv("EXPERIMENT_NCU_DISABLED") == "1":
+        _log("NCU skipped for this run after the device denied performance counter access")
+        return {}
     mode = _ncu_mode(ctx)
     out = ctx.backend.submit_gpu(branch, mode)
     prof = profiler_from_ncu(_without_census_lines(out))
@@ -2364,7 +2369,8 @@ def run_inner_iteration(
     branch = f"{ctx.branch_prefix}-i{iter_no}"
     be.push_branch(branch)
     _log(f"iter {iter_no}: decision {record.decision_id} committed; evaluating on GPU…")
-    ev = parse_eval(be.submit_gpu(branch, "all"))
+    from candidate_ledger import evaluate_candidate
+    ev = parse_eval(evaluate_candidate(ctx, be, branch, sha, iter_no, record))
     ev = _enforce_single_ref(ctx, ev)
     ev = _enforce_prep_contract(ctx, ev)
     precision = _precision_reading(ctx, ev, iter_no)
@@ -2808,6 +2814,9 @@ def run_inner_loop(ctx: LoopContext, start_iter: int, *,
             return "budget"
         if iter_no - start_iter - free_rows >= ctx.max_iters:
             return "max_iters"
+        from candidate_ledger import budget_reached
+        if budget_reached():
+            return "candidate_budget"
         records = load_records(ctx.status_path)
         try:
             rec = run_inner_iteration(

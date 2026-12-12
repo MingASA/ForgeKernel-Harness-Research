@@ -62,10 +62,12 @@ def lock_dir() -> Path:
 
 
 @contextmanager
-def gpu_lock(gpu: str, log_file=None, poll_s: float = 30.0):
+def gpu_lock(gpu: str, log_file=None, poll_s: float = 30.0, mode: str = ""):
     """Hold this machine's lock on GPU ``gpu`` for the duration; say so while waiting."""
     d = lock_dir()
     d.mkdir(parents=True, exist_ok=True)
+    if (d / ".shared-h200").is_file():
+        poll_s = min(poll_s, 1.0)
     with open(d / f"gpu{gpu}.lock", "w") as fh:
         waited = 0.0
         while True:
@@ -80,6 +82,10 @@ def gpu_lock(gpu: str, log_file=None, poll_s: float = 30.0):
                 time.sleep(poll_s)
                 waited += poll_s
         try:
+            if (os.environ.get("EXPERIMENT_SHARED_GPU") == "1"
+                    or os.environ.get("EXPERIMENT_REQUIRE_EMPTY_GPU") == "1"):
+                from candidate_ledger import wait_for_quiet_gpu
+                wait_for_quiet_gpu(gpu, log_file, mode)
             yield
         finally:
             fcntl.flock(fh, fcntl.LOCK_UN)
@@ -145,7 +151,13 @@ class DirectRunner:
         env = {**os.environ, **_job_env(self.cfg)}
         log_file.write(f"[direct] local GPU {self.cfg.exec_gpu} branch={branch} mode={mode}\n")
         log_file.flush()
-        with gpu_lock(self.cfg.exec_gpu, log_file):
+        if os.environ.get("EXPERIMENT_LEDGER"):
+            from candidate_ledger import check_search_probe_budget
+            check_search_probe_budget(mode, log_file)
+        with gpu_lock(self.cfg.exec_gpu, log_file, mode=mode):
+            if os.environ.get("EXPERIMENT_LEDGER"):
+                from candidate_ledger import record_full_kernel_probe
+                record_full_kernel_probe(tree, self.cfg.op_dir, branch, mode, log_file)
             log_file.write(f"{BEGIN_MARKER}\n")
             log_file.flush()
             proc = self._popen(_entry_argv(self.cfg, mode), cwd=tree, env=env,

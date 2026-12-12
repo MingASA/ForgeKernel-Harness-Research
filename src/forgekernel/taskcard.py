@@ -303,6 +303,7 @@ def write_loop_toml(run, task, op_dir: Path, *, deny: list[str], ncu: bool = Tru
         f'language    = "{task.loop_language}"',
         f'kb_arch     = "{task.arch}"',
         f'gate_window = "{task.target.timing}"',
+        'precision_contract = "official"',  # the frozen task judge owns the cosine gate
         f"ref_from_goal_hours = {task.budget.reference_hours!r}",
         f"ref_source_paths = {json.dumps(sorted(dict.fromkeys(deny)))}",
         f"ref_source_urls  = {json.dumps(list(task.reference.deny_urls) if task.reference else [])}",

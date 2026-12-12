@@ -1,0 +1,38 @@
+{
+  "2d4ad2e56de0a6baf8ddd5feb355ae3398732c9ee2e0eec3972ed0752e698058": {
+    "canonical_sha256": "85f6e903735b2323ba744817e1bccb2becc1eb13123bfb6c26895aa5543c6c87",
+    "evidence": "Archive submissions 015 and 016 differ only by the removal of kSmallTile and the unused WeightCache, cached_weight and weight_transform_kernel definitions. Both run() paths launch the same specialized RAW_B=true GEMM kernels. Job 1796347587 is a repeat."
+  },
+  "73665814a163f40d93b1078fdfd5ecb5d91c7ad21a7bcd9b29313a1001e70eeb": {
+    "canonical_sha256": "0a101b27561d30694038196d2144d54156f2335e0aaa321ad290500654b55e69",
+    "evidence": "Archive submissions 029 and 031 have identical C++ logical lines after removing only comments and normalizing whitespace. Neither uses line, file or counter macros. Native job 1796455833 is a repeat of the thread-local expansion probe variant."
+  },
+  "42ded84c29524d24b55c56a590ac824697c23601884a93e7ccabeabaea18219b": {
+    "canonical_sha256": "0600094e702fee66d03b1c357bbfb46fa2d6ba66e23ad36f63f786e39239c61d",
+    "evidence": "Job 1796459667's la1 and archive submission 032 use the same host launcher and kLA=1 device schedule. cuobjdump produced identical SASS for all four functions after removing their source-dependent symbol names. See logs/gate_la1_candidate_equivalence_1796459667.log."
+  },
+  "85bb1eb9c9280dbe87189157fca9bcf6ee07fdbc1c447813fad7a7c65da8fb63": {
+    "canonical_sha256": "3e9235b00b5a422d1053576b41a612474eda861af4fe3f04473e4b6fce914866",
+    "reason": "Only comments differ between the D0.16 probe and the matching formal evaluation source"
+  },
+  "a10ee5c85fe8050958a3d4945516e0532a4f79b04a1a20ebd1580f0e7a0c7429": {
+    "canonical_sha256": "1752b143e13e43335cfc4b54982103bc9ca2deefc35e968a10676add9708a37a",
+    "reason": "Only comments differ between the earlier five-stage probe and the matching formal evaluation source"
+  },
+  "89c4d6cd3fb9a3e6a9a9fa17abdf96ecbb4a8ab0496a0f0927ccd647b75b3ee4": {
+    "canonical_sha256": "1fe7612e5b608198cb49bef15475441f7b61759cf09e91b4a7dd20f4448ac916",
+    "reason": "Only comments differ from archive 047; linked to original GPU job 1796508617"
+  },
+  "7957c022de3b2433fcb875ca94f005033bbb26e2e590f56329dcf7fd5a88596d": {
+    "canonical_sha256": "051a8bcf253624a4833ae9bcd760cd2e5469ab7c1be7eb2a92022056db3eb4a0",
+    "reason": "Only comments differ from archive 054; linked to original GPU job 1796517754"
+  },
+  "18319024d73680a2d4687397f67b3fc1529e9a474d43ebc64a9175e55d761461": {
+    "canonical_sha256": "c93dd7c11577fb8ea186f3f04832007f419320fde874b8157a0212e8169b45ec",
+    "reason": "Only comments differ from archive 058; linked to original GPU job 1796529630"
+  },
+  "bcd12a43071970344bcec4e10ccf74f10e425c04c98d318f98054c6d6126f5bd": {
+    "canonical_sha256": "fac3b3418d747aece288d9579a9caac9a4bfce7320ee97571442b9625c957dfa",
+    "reason": "Only comments differ from archive 082; linked to original GPU job 1796529630"
+  }
+}
