@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 39,
+  "session": "1796547759941211992-20279.prompt.txt",
+  "commit": "0202963b447ee2d8bbd942a101981d3a54f7abfe",
+  "source": "9b7c61cf2470d5ee432d38fbbc685912f858048a3b5059b02a6bd50ad128afe0",
+  "last_status": 38,
+  "history": "758820d85ce46c39707f837c45a66ea13290ff218e8e49edb5b5c5ddb00db31e",
+  "case": "down-39-retire",
+  "sha256": "786e7280ff707010fe74583b9d7921d0d0ac93ea989d44c2152187aaf6ff80bf",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:39:03.736202+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 214,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15104,
+    "output_tokens": 1379,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 595 699\n    // D2.1: the stage-0 prologue fill/dequant of areg[0] is relocated from\n    // after the first cp_wait into the same structure as every later handoff:\n    // the s=0 fragment-1 window below already sits under the in-flight frag-0\n    // chain, so the stage-0 fill/dequant that the old prologue did eagerly is\n    // now issued as the (s==0) \"await stage s+1\" window's work, matching the\n    // s>=1 windows. This removes the pre-loop LDS.64 + PRMT/LOP3 burst from\n    // the region immediately after cp_wait<1>/__syncthreads (where it stalls\n    // on the arrival barrier) and lets it overlap the frag-0 chain instead.\n    uint32_t areg[2][4][4];\n    float scl[2 * (NREG / 4)];  // late input-scale prefetch (v2, v0)\n\n    cp_wait<1>();  // stage 0 arrived; stage 1 stays in flight\n    __syncthreads();\n    fence_async_shared();\n    fill_raw(areg[0], smem + WGOFF, wg * 8192, 4, lw);\n    dequant_raw(areg[0], smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4);\n\n#pragma unroll\n    for (int s = 0; s < 3; ++s) {\n      uint8_t* sa = smem + s * STRIDE;\n      uint8_t* wsm = sa + WGOFF;\n      float* asmp = (float*)(sa + ASOFF);\n      uint8_t* bsm = sa + BSOFF;\n      uint32_t act_addr = sm_addr(sa);\n      int nj = (s < 2) ? 4 : 1;\n\n      if (s == 2) __syncthreads();\n\n      // ---- fragment 0: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[0], acc[0], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: next fragment's LDS fill (packed fp4 words), its\n      //      fp4->e4m3 INT chain, and the late input-scale prefetch ----\n      int woff1 = (s < 2) ? (wg * 8192 + 4096) : (wg * 2048 + 1024);\n      fill_raw(areg[1], wsm, woff1, nj, lw);\n      {\n        const int col1_0 = wg * 128 + 64 + m0;\n        dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n      }\n      {\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\n      if (s == 0) {\n        load_stage<BM>(smem, 2, inp, isc, wt, wst, e, n_tile, row_lo, valid,\n                       tid);\n        cp_commit();\n      } else if (s == 1) {\n        cp_commit();\n      } else {\n        if (has_next) {\n          load_stage<BM>(smem, 0, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n        if (has_next) {\n          load_stage<BM>(smem, 1, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n      }\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[0], acc[0], scl);\n\n      // ---- fragment 1: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: await stage s+1, publish it, fill its fragment 0 ----\n      if (s + 1 < 3) {\n        cp_wait<1>();  // stage s+1 arrived (stage s+2's group stays in flight)\n        __syncthreads();\n        fence_async_shared();\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n        const uint8_t* nbsm = smem + (s + 1) * STRIDE + BSOFF;\n        dequant_raw(areg[0], nbsm, wg * 128 + m0, wg * 128 + m0 + 8, njn);\n      }\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[1], acc[1], scl);\n    }\nEND\nREPLACE 718 725\n    for (int h = 0; h < 2; ++h) {\n#pragma unroll\n      for (int v2 = 0; v2 < BM / 8; ++v2) {\n#pragma unroll\n        for (int v1 = 0; v1 < 2; ++v1) {\n          const int vi = 4 * v2 + 2 * v1;\n          const uint32_t own0 = __float_as_uint(fin[h][vi] * w2v);\nEND",
+  "seconds": 4.571
+}

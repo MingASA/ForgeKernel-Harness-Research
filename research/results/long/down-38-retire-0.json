@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 38,
+  "session": "1796547124043057617-19019.prompt.txt",
+  "commit": "8bb740a3f8451127af41b660db3a624c9098ab6c",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 37,
+  "history": "f611beb2112eac1fa4322ea87efe007fb0c2dd8c83213654a45996c54a562eff",
+  "case": "down-38-retire",
+  "sha256": "a7851f32ce63166a5aef3bb3c94816f8fdb2de0cf27c5a25ce15aa54e72456a4",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:38:41.467241+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 237,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14848,
+    "output_tokens": 18291,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 17222
+    }
+  },
+  "answer": "Prediction: ptxas will schedule the dq_word PRMT/LOP3 chains for fragment 1 and the next stage's fragment 0 between wgmma.commit_group and wgmma.wait_group, leaving only FMA promotion after each wait, with unchanged register count and zero spills.\n\nREPLACE 651 728\n      // ---- window: next fragment's LDS fill + dequant, and the late\n      //      input-scale prefetch. The fp4->e4m3 chain for fragment 1 is\n      //      executed here, under the in-flight fragment-0 WGMMA chain.\n      int woff1 = (s < 2) ? (wg * 8192 + 4096) : (wg * 2048 + 1024);\n      fill_raw(areg[1], wsm, woff1, nj, lw);\n      const int col1_0 = wg * 128 + 64 + m0;\n      dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n      {\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\n      // stage s+2 refill: issued here, under the in-flight fragment-0 chain,\n      // into the virgin ring slot (s-1)%3; its group stays in flight until the\n      // window-1 wait. This keeps the refill's address arithmetic + LDGSTS\n      // burst out of every inter-chain serial region.\n      // D1.4: at the last K stage this window instead carries the next tile's\n      // stage-0/1 fills (the tile-boundary supply roll); they are two commit\n      // groups so the next tile's prologue wait_group 1 leaves stage 1 in\n      // flight exactly as the intra-tile prologue did.\n      if (s == 0) {\n        load_stage<BM>(smem, 2, inp, isc, wt, wst, e, n_tile, row_lo, valid,\n                       tid);\n        cp_commit();\n      } else if (s == 1) {\n        cp_commit();\n      } else {\n        if (has_next) {\n          load_stage<BM>(smem, 0, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n        if (has_next) {\n          load_stage<BM>(smem, 1, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n      }\n      wgmma_wait<0>();\n      // ---- post-drain: fragment 0 promotion only; its dequant ran in the\n      //      fragment-0 in-flight window above ----\n      promote_acc<NREG>(fin[0], acc[0], scl);\n\n      // ---- fragment 1: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: await stage s+1, publish it, fill and dequant its\n      //      fragment 0 under the in-flight fragment-1 chain ----\n      if (s + 1 < 3) {\n        cp_wait<1>();  // stage s+1 arrived (stage s+2's group stays in flight)\n        __syncthreads();\n        fence_async_shared();\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n        const uint8_t* nbsm = smem + (s + 1) * STRIDE + BSOFF;\n        dequant_raw(areg[0], nbsm, wg * 128 + m0, wg * 128 + m0 + 8, njn);\n      }\n      wgmma_wait<0>();\n      // ---- post-drain: fragment 1 promotion only; the next stage's\n      //      fragment-0 dequant ran in the fragment-1 in-flight window ----\n      promote_acc<NREG>(fin[1], acc[1], scl);\nEND",
+  "seconds": 71.079
+}

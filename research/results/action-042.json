@@ -1,0 +1,41 @@
+{
+  "decision": "propose",
+  "base": {
+    "sha256": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+    "cubin": "055f681dbc0475b689ed0a228848fad2ddd392734bc688a27ac819d08f2839be",
+    "size": 81256,
+    "regs": "124 80 20 16 12",
+    "seconds": 5.793,
+    "rc": 0
+  },
+  "variant": {
+    "sha256": "d0d8e963ca141aca0373c5be1148e0e9f377fdbd139c9ed8a48e3b9cdd3bd138",
+    "cubin": "a54f20dbff030560bf996449125f73b1956d333a4f6e0a0f6740819b0bf7115d",
+    "size": 85352,
+    "regs": "128 76 20 16 12",
+    "seconds": 6.228,
+    "rc": 0
+  },
+  "resources": {
+    "_Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16": [
+      128,
+      0
+    ],
+    "_Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16": [
+      76,
+      0
+    ],
+    "_Z4k_wtPKhPhl": [
+      20,
+      0
+    ],
+    "_Z5k_wstPKaS0_Phl": [
+      16,
+      0
+    ],
+    "_Z6k_sminPKaPfPa": [
+      12,
+      0
+    ]
+  }
+}

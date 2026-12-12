@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 40,
+  "session": "1796548057398357541-21238.prompt.txt",
+  "commit": "c8c546725a8c6a91e1e524bf35435bd53d3d0c48",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 39,
+  "history": "3150e3f6f241db64fa3e9bf2e811b354aef363cd0eb181ddd4ca5fab41581bd5",
+  "case": "down-40-standing",
+  "sha256": "b2331971c14615cd531c6aacf0d1c5bea669371c5488a3562b2cd095a2d8549d",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:40:58.142950+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 140,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16384,
+    "output_tokens": 5799,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 5576
+    }
+  },
+  "answer": "The reorder moves each k-slab's PRMT/LOP3 dequant ahead of its independent FP32 promotion, so ptxas can issue the INT chain earlier and hide its latency under the FMAs while keeping registers, math, and dataflow unchanged.\nREPLACE 302 312\n  for (int j = 0; j < NJ; ++j) {\n    const uint32_t o0 = bsm[j * 256 + col0];\n    const uint32_t o1 = bsm[j * 256 + col1];\n    dq_word(a[j][0], o0, a[j][0], a[j][2]);\n    dq_word(a[j][1], o1, a[j][1], a[j][3]);\n#pragma unroll\n    for (int u = 0; u < PER; ++u) {\n      const int v = j * PER + u;\n      fin[v] += acc[v] * scl[2 * (v >> 2) + (v & 1)];\n    }\n  }\nEND",
+  "seconds": 25.118
+}

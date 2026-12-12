@@ -1,0 +1,10 @@
+{"kind": "start", "device": "NVIDIA H200", "torch": "2.9.1+cu130", "cuda": "13.0", "nvcc": "Build cuda_13.0.r13.0/compiler.36260728_0"}
+{"kind": "load", "stage": "cold", "filename": "d40.cu", "stable": "1", "seconds": 41.232851322740316}
+{"kind": "load", "stage": "cold", "filename": "d43.cu", "stable": "1", "seconds": 41.34003038192168}
+{"kind": "load", "stage": "cold", "filename": "d44.cu", "stable": "1", "seconds": 41.437292468734086}
+{"kind": "load", "stage": "cold", "filename": "long_down-21-retire-0.cu", "stable": "1", "seconds": 41.435607767198235}
+{"kind": "load", "stage": "cold", "filename": "d43_u3.cu", "stable": "1", "seconds": 41.48870136914775}
+{"kind": "load", "stage": "cold", "filename": "repeat_down-21-retire-0.cu", "stable": "1", "seconds": 42.88679500389844}
+{"kind": "load", "stage": "cold", "filename": "d43_u3_rep.cu", "stable": "1", "seconds": 41.50779660604894}
+{"kind": "load", "stage": "cold", "filename": "d43_u3_scan.cu", "stable": "1", "seconds": 41.88137440709397}
+{"kind": "load", "stage": "cold", "filename": "d45.cu", "stable": "1", "seconds": 41.68187170382589}

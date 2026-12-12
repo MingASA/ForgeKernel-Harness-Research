@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 38,
+  "session": "1796547124043057617-19019.prompt.txt",
+  "commit": "8bb740a3f8451127af41b660db3a624c9098ab6c",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 37,
+  "history": "f611beb2112eac1fa4322ea87efe007fb0c2dd8c83213654a45996c54a562eff",
+  "case": "down-38-retire",
+  "sha256": "a7851f32ce63166a5aef3bb3c94816f8fdb2de0cf27c5a25ce15aa54e72456a4",
+  "rep": 1,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:51.797094+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 211,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14848,
+    "output_tokens": 323,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 0672 0687\n      if (s == 0) {\n        load_stage<BM>(smem, 2, inp, isc, wt, wst, e, n_tile, row_lo, valid,\n                       tid);\n        cp_commit();\n      } else if (s == 1) {\n        cp_commit();\n      } else {\n        if (has_next) {\n          load_stage<BM>(smem, 0, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n        if (has_next) {\n          load_stage<BM>(smem, 1, inp, isc, wt, wst, ne, nnt, nrow, nval, tid);\n        }\n        cp_commit();\n      }\nEND\nREPLACE 0045 0049\n__device__ __forceinline__ uint64_t gmma_desc(uint32_t addr, uint32_t lbo16,\n                                              uint32_t sbo16) {\n  uint64_t d = (uint64_t)((addr >> 4) & 0x3FFFu);\n  d |= (uint64_t)(lbo16 & 0x3FFFu) << 16;\n  d |= (uint64_t)(sbo16 & 0x3FFFu) << 32;\n  return d;  // layout_type = INTERLEAVE (0)\n}\nEND\nEXHAUSTED",
+  "seconds": 1.761
+}

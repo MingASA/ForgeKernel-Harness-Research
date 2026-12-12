@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 38,
+  "session": "1796547124043057617-19019.prompt.txt",
+  "commit": "8bb740a3f8451127af41b660db3a624c9098ab6c",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 37,
+  "history": "f611beb2112eac1fa4322ea87efe007fb0c2dd8c83213654a45996c54a562eff",
+  "case": "down-38-standing",
+  "sha256": "754f8bb446ad8e76747ee82755e4e3db8f244f7fb7c24b41c23d2fe3c38b79ee",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:46:21.454129+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 188,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14976,
+    "output_tokens": 16853,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 16292
+    }
+  },
+  "answer": "The bsm scale-byte LDS for slab j+1 is issued at the top of chunk j (one slab ahead) and threaded to the next unrolled iteration, so each pair's ~20-cycle shared-load latency is covered by the current chunk's FP32 FMAs plus PRMT/LOP3 chain; cost is two extra live uint32 per unrolled chunk (bM8 80→~82 regs, still ≤85 for 3 CTAs; bM24 112→~114, ≤128) with no spill expected and the pin_acc anchor and all dependencies unchanged.\n\nREPLACE 296 315\ntemplate <int NREG, int NJ>\n__device__ __forceinline__ void promote_dequant(\n    float (&fin)[NREG], float (&acc)[NREG],\n    const float (&scl)[2 * (NREG / 4)], uint32_t (&a)[4][4],\n    const uint8_t* bsm, int col0, int col1) {\n  pin_acc<NREG>(acc);\n  constexpr int PER = NREG / NJ;\n  // D0.9 LDS software pipe: slab 0's scale bytes are fetched before the chunk\n  // stream and slab j+1's bytes are issued at the top of chunk j, so each LDS\n  // byte pair's shared-memory latency is covered by the current chunk's FP32\n  // FMAs and INT dequant chain (removes the per-chunk LDS-then-PRMT/LOP3 stall).\n  uint32_t o0 = bsm[col0];\n  uint32_t o1 = bsm[col1];\n#pragma unroll\n  for (int j = 0; j < NJ; ++j) {\n    uint32_t n0 = 0, n1 = 0;\n    if (j + 1 < NJ) {\n      n0 = bsm[(j + 1) * 256 + col0];\n      n1 = bsm[(j + 1) * 256 + col1];\n    }\n#pragma unroll\n    for (int u = 0; u < PER; ++u) {\n      const int v = j * PER + u;\n      fin[v] += acc[v] * scl[2 * (v >> 2) + (v & 1)];\n    }\n    dq_word(a[j][0], o0, a[j][0], a[j][2]);\n    dq_word(a[j][1], o1, a[j][1], a[j][3]);\n    o0 = n0;\n    o1 = n1;\n  }\n}\nEND",
+  "seconds": 62.852
+}

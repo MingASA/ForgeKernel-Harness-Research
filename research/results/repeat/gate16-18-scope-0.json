@@ -1,0 +1,30 @@
+{
+  "task": "gate16",
+  "iteration": 18,
+  "session": "1796524268502712863-29610.prompt.txt",
+  "commit": "a0bb952c4f9764832ee7376805a0db7f1cf6416f",
+  "source": "8025459bae5aa18310590c55483f6f100bfab468e6e1a8e2098dd5c9471c9e52",
+  "last_status": 17,
+  "history": "f99356a8716f7a73ef634f1a420fbda57a6f3d42752bcf9f1011f91d807823d0",
+  "case": "gate16-18-scope",
+  "sha256": "7b0725a2be6319ede2c81b247f3fd1ff71d994ecd0c35fb821dec787c877258f",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:47:51.554700+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "max_tokens",
+  "usage": {
+    "input_tokens": 354,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15360,
+    "output_tokens": 24576,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 23849
+    }
+  },
+  "answer": "The per-q `mma_cq`→`scale_pair`→`xfrm_cq` emission should let ptxas place each two-HMMA group ahead of the next B decode instead of a 16-HMMA then 32-HMUL2 block, shortening tensor-core scoreboard stalls while keeping register use at or below 128 with no spills.\nREPLACE 506 547\n      // Decode next B word q for channel c into the same Bd slot whose current\n      // value was consumed immediately by the preceding mma_cq call.\n      auto scale_pair = [&](int q, uint32_t& s0, uint32_t& s1) {\n        const uint32_t rw = (q < 2) ? svn.x : svn.y;\n        const int sh = (q & 1) * 16;\n        s0 = scale_fold((rw >> sh) & 0xFFu);\n        s1 = scale_fold((rw >> (sh + 8)) & 0xFFu);\n      };\n      auto xfrm_cq = [&](int c, int q, uint32_t s0, uint32_t s1) {\n        const uint32_t w = (q == 0) ? Wn[c].x : (q == 1) ? Wn[c].y :\n                           (q == 2) ? Wn[c].z : Wn[c].w;\n        Bd[c][4 * q + 0] = hmul2(pair_raw(w << 12), s0);\n        Bd[c][4 * q + 1] = hmul2(pair_raw(w << 8), s0);\n        Bd[c][4 * q + 2] = hmul2(pair_raw(w << 4), s1);\n        Bd[c][4 * q + 3] = hmul2(pair_raw(w), s1);\n      };\n      auto mma_cq = [&](int c, int q) {\n        mma16816(acc[2 * q][0], acc[2 * q][1], acc[2 * q][2], acc[2 * q][3],\n                 A0c[c], 0u, A2c[c], 0u, Bd[c][4 * q + 0], Bd[c][4 * q + 1]);\n        mma16816(acc[2 * q + 1][0], acc[2 * q + 1][1], acc[2 * q + 1][2],\n                 acc[2 * q + 1][3], A0c[c], 0u, A2c[c], 0u, Bd[c][4 * q + 2],\n                 Bd[c][4 * q + 3]);\n      };\nEND\nREPLACE 558 562\n        if (bfin) {\n          const bool nxt = (j + 1 < nk);\n          if (nxt) ld_raw(sn);\n          if (nxt) {\n            uint32_t s0, s1;\n            mma_cq(0, 0); scale_pair(0, s0, s1); xfrm_cq(0, 0, s0, s1);\n            mma_cq(0, 1); scale_pair(1, s0, s1); xfrm_cq(0, 1, s",
+  "seconds": 86.099
+}

@@ -1,0 +1,201 @@
+{
+  "samples": 11,
+  "calls": 32,
+  "seeds": [
+    250007,
+    260003,
+    270001
+  ],
+  "groups": {
+    "down": [
+      {
+        "name": "d42",
+        "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+        "hash": "055f681dbc0475b689ed0a228848fad2ddd392734bc688a27ac819d08f2839be",
+        "file": "055f681dbc0475b689ed0a228848fad2ddd392734bc688a27ac819d08f2839be.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "scope_down-20-inner-1",
+        "source": "1632f10b4cdc95b3e8974c2c501a890835b0bace45980ba591a15e7e49239256",
+        "hash": "3bb7aef1b4befd24c411d2bf33b5cfc76474091292aadf7ca8773825811e4407",
+        "file": "3bb7aef1b4befd24c411d2bf33b5cfc76474091292aadf7ca8773825811e4407.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "scope_down-20-inner-2",
+        "source": "767709d48ba322d75a690aac804ccb55f5a937960eae21e9861d595781b131f1",
+        "hash": "da3e4d9861a9cb16fea22f83588314dc4c252e03b06a622fab90059bbd699b03",
+        "file": "da3e4d9861a9cb16fea22f83588314dc4c252e03b06a622fab90059bbd699b03.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "scope_down-20-side-0",
+        "source": "baeaa93a39f94d5af912be6ff34e7a09287e623af9139d22e5e7e52b6c9cfc6b",
+        "hash": "faf48c4b416785ae7d51edb76849234078afe5b62769b438eb992814ea3adac7",
+        "file": "faf48c4b416785ae7d51edb76849234078afe5b62769b438eb992814ea3adac7.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "scope_down-20-side-1",
+        "source": "491addd809ae9bca845cdc5f7dd465b7a28a207ac9f22e6fac6afaf28e3450e4",
+        "hash": "4e64cd92f7055b2a45d740334943af083b9457524c1269bbad665ddccf0fb8af",
+        "file": "4e64cd92f7055b2a45d740334943af083b9457524c1269bbad665ddccf0fb8af.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d56",
+        "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+        "hash": "01a4137e77f3662698d051295ae2f2ddd5b722f4b6060d2f4bb97687022250b7",
+        "file": "01a4137e77f3662698d051295ae2f2ddd5b722f4b6060d2f4bb97687022250b7.cubin",
+        "mem": [
+          66560,
+          80896
+        ]
+      },
+      {
+        "name": "scope_down-38-inner-1",
+        "source": "fccf9da2cef3039433880a71c510febf667fc914e43dac1e4e089d8fe9f49b0c",
+        "hash": "72baec0d382c8a79ddac8bdabcf25791ff136f1d6c1a8d9701055b801eb0fc91",
+        "file": "72baec0d382c8a79ddac8bdabcf25791ff136f1d6c1a8d9701055b801eb0fc91.cubin",
+        "mem": [
+          66560,
+          80896
+        ]
+      },
+      {
+        "name": "scope_down-38-side-1",
+        "source": "5c922bf336baccff9ce9697cd039b9d9702a5554697b2634ec7145dc1513016c",
+        "hash": "dc343b31ef15c515b70302d796862c57405d8d7e894ef8f2e534c6dc54013e30",
+        "file": "dc343b31ef15c515b70302d796862c57405d8d7e894ef8f2e534c6dc54013e30.cubin",
+        "mem": [
+          66560,
+          80896
+        ]
+      },
+      {
+        "name": "scope_down-38-side-2",
+        "source": "502a8026e36e8fa6e8b60665324a37e30bd0c221bbe356317dd38ab7b56d88a9",
+        "hash": "194ba745cc5d5b6f485c54da2ac4fd9d25d542061c7d93c51bb9bab9f8543915",
+        "file": "194ba745cc5d5b6f485c54da2ac4fd9d25d542061c7d93c51bb9bab9f8543915.cubin",
+        "mem": [
+          66560,
+          80896
+        ]
+      },
+      {
+        "name": "d40",
+        "source": "20fe46104f37bd9b4f0e2fc99c4d26d2136e1293c9f155c56509ef232de2d10e",
+        "hash": "c5c0b1fdcd9cae8f57138f1290041c431169fd1da726d15d11d8ebad49384d3f",
+        "file": "c5c0b1fdcd9cae8f57138f1290041c431169fd1da726d15d11d8ebad49384d3f.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d45",
+        "source": "2b52ae76de65e76d7327f8bb39f21c2bca92325d1c2d4fb5dfb8746bc676ffdf",
+        "hash": "01a4137e77f3662698d051295ae2f2ddd5b722f4b6060d2f4bb97687022250b7",
+        "file": "01a4137e77f3662698d051295ae2f2ddd5b722f4b6060d2f4bb97687022250b7.cubin",
+        "mem": [
+          66560,
+          80896
+        ]
+      }
+    ],
+    "gate16": [
+      {
+        "name": "g31",
+        "source": "9a6b975112d2723c41618f66cbb3d571bf23599bb79134d0c636a46aa89687f2",
+        "hash": "bf6a47e2fc412cf1fe53c9428fa1f5730860462f0cc63bd2f9dc3e454159f6a1",
+        "file": "bf6a47e2fc412cf1fe53c9428fa1f5730860462f0cc63bd2f9dc3e454159f6a1.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-inner-0",
+        "source": "86e211ea715955e19f09e0bda0424aaef7232a6111ac685943a0d8be539910f3",
+        "hash": "9243c8cd53ea80d496c485d9488812175b74d12a76f0eb7d14b084af5bbe1f11",
+        "file": "9243c8cd53ea80d496c485d9488812175b74d12a76f0eb7d14b084af5bbe1f11.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-inner-1",
+        "source": "d188fcff3500b241283326fae16d97f0929d09e9def644d80a5790a618db9857",
+        "hash": "14f24602d96fcc93a95bb474ac31ccd9cd98c29c6e8cfa352badfce6c2a7c4ee",
+        "file": "14f24602d96fcc93a95bb474ac31ccd9cd98c29c6e8cfa352badfce6c2a7c4ee.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-inner-2",
+        "source": "d2170a8ff928d5b4c683255f41ad6d72d5016c58cfd543d4875c6af86a91c4e5",
+        "hash": "7ac5a6ac36775ebd0a2b97fc7a99bee861310b3344edb0679d0264eec4c5ea99",
+        "file": "7ac5a6ac36775ebd0a2b97fc7a99bee861310b3344edb0679d0264eec4c5ea99.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-side-0",
+        "source": "3a64abc138a417eb2a844169755ef9484a552796bcf15760a8fce0ea3df97876",
+        "hash": "a14cad80624432eae3aa9075cec6fd5bdf31dbfc7f32b82754d4e809a343d576",
+        "file": "a14cad80624432eae3aa9075cec6fd5bdf31dbfc7f32b82754d4e809a343d576.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-side-1",
+        "source": "618a97b7a2484abba33cece6041d716a96fd68d0b2b8f575da47b38c79b9e8a1",
+        "hash": "d9a881c6a1a473a2a923bfb27ba10b7f14b0fb19ac8430c1731dae8561a1644a",
+        "file": "d9a881c6a1a473a2a923bfb27ba10b7f14b0fb19ac8430c1731dae8561a1644a.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      },
+      {
+        "name": "scope_gate16-19-side-2",
+        "source": "f8b765ea7894fddf1781096dfef77601844908b528f43343f1bf18a6a63ef15a",
+        "hash": "5911d9709910bc65927406cb20e52db05b5ef1c645d8c1323b569e31c9be851c",
+        "file": "5911d9709910bc65927406cb20e52db05b5ef1c645d8c1323b569e31c9be851c.cubin",
+        "mem": [
+          28672,
+          37888
+        ]
+      }
+    ]
+  },
+  "inputs": {
+    "down.py": "84b84c4e13d8f250e25b0b51693f31988a1621620187682aab3677120de7fd1a",
+    "gate16.py": "97983588217f8953c0d4b5b5d019f29d9ddba8028d98a16a3b5aa76c5662c041",
+    "remote.sh": "805482f0b75435733791a6ecfbcb6f837878d1c3c1bf53a4f99d9d3757b3882a",
+    "bench.py": "17aad00e47501ec233bb69b8b2cef0bbb34068e32f552423f56053007d6a6fd0"
+  }
+}

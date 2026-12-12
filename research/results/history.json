@@ -1,0 +1,134 @@
+{
+  "down": {
+    "rounds": 100,
+    "unique_images": 86,
+    "statuses": {
+      "FAILED_CPU_FP32_PROBE": 1,
+      "PASSED": 32,
+      "NO_VERDICT": 3,
+      "SMOKE_ONLY": 62,
+      "INTERRUPTED_CONTENDED": 1,
+      "INCORRECT_NUMERICAL": 1
+    },
+    "student_rows": 78,
+    "reused": 24,
+    "stops": {
+      "first_green": 4,
+      "exhausted": 27,
+      "candidate_budget": 2,
+      "target": 6,
+      "gate_regression": 4,
+      "plateau": 1
+    },
+    "diagnoses": {
+      "G3": 2,
+      "R1": 8,
+      "R2": 5,
+      "G5": 2,
+      "G1": 10
+    },
+    "first_shfl_up_sync": [
+      [
+        "75",
+        "62"
+      ]
+    ],
+    "paired_review": {
+      "log_line": 914,
+      "before": [
+        [
+          51,
+          "016da18bc3fd781fe47687b78fb8349ffd56bd47",
+          1.3942
+        ],
+        [
+          53,
+          "44e73b672196d232f55e3bbcfa1693f9eb8c220e",
+          1.4554
+        ],
+        [
+          54,
+          "44e73b672196d232f55e3bbcfa1693f9eb8c220e",
+          1.4554
+        ]
+      ],
+      "after": [
+        [
+          56,
+          "7e405dcd410357947f5539b83801ae91884573fc",
+          1.4551
+        ],
+        [
+          57,
+          "9104ef3dcbbf216bc99492ec7ce337923c2eb2f6",
+          1.455
+        ],
+        [
+          58,
+          "9104ef3dcbbf216bc99492ec7ce337923c2eb2f6",
+          1.455
+        ]
+      ],
+      "confirmed": [
+        1.4311500000000001,
+        1.4579499999999999,
+        "44e73b672196d232f55e3bbcfa1693f9eb8c220e",
+        "9104ef3dcbbf216bc99492ec7ce337923c2eb2f6"
+      ]
+    }
+  },
+  "gate8": {
+    "rounds": 150,
+    "unique_images": 150,
+    "statuses": {
+      "PASSED": 54,
+      "SMOKE_ONLY": 86,
+      "RUNTIME_ERROR": 1,
+      "COMPILED_ENVIRONMENT_INTERRUPTION": 1,
+      "NO_VERDICT": 2,
+      "PROBE_BUILD_OR_RUNTIME_FAILURE": 5,
+      "INTERRUPTED_CONTENDED": 1
+    },
+    "student_rows": 87,
+    "reused": 33,
+    "stops": {
+      "first_green": 3,
+      "plateau": 6,
+      "exhausted": 17,
+      "target": 3,
+      "candidate_budget": 1
+    },
+    "diagnoses": {
+      "INFEASIBLE": 1,
+      "R1": 6,
+      "G3": 1,
+      "R2": 6,
+      "G1": 4
+    }
+  },
+  "gate16": {
+    "rounds": 139,
+    "unique_images": 119,
+    "statuses": {
+      "SMOKE_ONLY": 109,
+      "PASSED": 24,
+      "NO_VERDICT": 1,
+      "INCORRECT_NUMERICAL": 3,
+      "INTERRUPTED_CONTENDED": 2
+    },
+    "student_rows": 33,
+    "reused": 4,
+    "stops": {
+      "first_green": 2,
+      "exhausted": 10,
+      "plateau": 1,
+      "candidate_budget": 1
+    },
+    "diagnoses": {
+      "R2": 5,
+      "G3": 1,
+      "G5": 1,
+      "G1": 2
+    }
+  }
+}

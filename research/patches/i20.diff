@@ -1,0 +1,11 @@
+--- a/kernel.cu
++++ b/kernel.cu
+@@ -564,7 +564,7 @@
+     // -> fragment 1 dequant -> fragment 1 chain -> window (next stage's cp.async
+     // wait + CTA barrier + stage-s+2 refill + fragment 0 fill) -> wait ->
+     // promote -> next stage's fragment 0 dequant. Exactly one chain outstanding.
+-#pragma unroll 1
++#pragma unroll 3
+     for (int s = 0; s < 3; ++s) {
+       uint8_t* sa = smem + s * STRIDE;
+       uint8_t* wsm = sa + WGOFF;

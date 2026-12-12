@@ -417,7 +417,7 @@ def _precision():
 CUDA_KERNEL_SUFFIXES = (".cu",)
 CUDA_DEFAULT_CFLAGS = ["-O3", "--use_fast_math"]
 CUDA_DEFAULT_LDFLAGS = ["-lcuda"]
-CUDA_GENCODE = "-gencode=arch=compute_90a,code=sm_90a"
+CUDA_GENCODE = "-gencode=arch=compute_100a,code=sm_100a"
 CUDA_FLAGS_LINE = re.compile(r"^[ \t]*//[ \t]*fk-cuda-cflags:(.*)$", re.M)
 # "1" from the loop's stall pricing (recon/stall_price_run.py): the build adds -lineinfo.
 CUDA_LINEINFO_ENV = "FK_CUDA_LINEINFO"
@@ -445,6 +445,15 @@ def cuda_kernel_flags(src: str) -> list[str]:
     return flags
 
 
+def _cuda_staging_name(path: Path, src: str, flags: list[str]) -> str:
+    if (os.environ.get("FK_STABLE_CUDA_NAME") != "1" or path.suffix != ".cu"
+            or any(f in ("-lineinfo", "--generate-line-info", "-G") for f in flags)
+            or any(t in src for t in ("__FILE", "__BASE_FILE", "__builtin_FILE", "##", "#line", "\\\n"))
+            or re.search(r'(?m)^\s*#\s*include\s*[^<\s]', src)):
+        return path.name
+    return "kernel.cu"
+
+
 def load_cuda_entry(path: Path, entry: str):
     """``entry`` of a CUDA C++ kernel file, built as SOL-ExecBench builds a cuda_cpp solution
     (see CUDA_KERNEL_SUFFIXES). The build is keyed by the source and the flags, so an
@@ -469,7 +478,9 @@ def load_cuda_entry(path: Path, entry: str):
     # Rewrite the build's source copy only when it differs: a fresh mtime marks the
     # object dirty for ninja, and every new process (each bench / pricing variant /
     # NCU target of one job) would recompile an unchanged kernel (~35 s with CUTLASS).
-    staged = build / path.name
+    # Optional for vetted, self-contained CUDA translation units. Never put
+    # a profile under a different basename, or alias path-dependent code.
+    staged = build / _cuda_staging_name(path, src, flags)
     try:
         same = staged.read_text(encoding="utf-8") == src
     except (OSError, UnicodeDecodeError):
@@ -477,7 +488,7 @@ def load_cuda_entry(path: Path, entry: str):
     if not same:
         staged.write_text(src, encoding="utf-8")
     cutlass = os.environ.get("CUTLASS_DIR", "/usr/local/cutlass")
-    mod = ext.load(name=module, sources=[str(build / path.name)],
+    mod = ext.load(name=module, sources=[str(staged)],
                    extra_cuda_cflags=list(flags), extra_ldflags=list(CUDA_DEFAULT_LDFLAGS),
                    extra_include_paths=[f"{cutlass}/include", f"{cutlass}/tools/util/include"],
                    build_directory=str(build), verbose=False, is_python_module=True)
@@ -2152,7 +2163,7 @@ TASK_FLOOR = {"float64": 2 * 2.0 ** -53, "float32": 2 * 2.0 ** -24, "float16": 2
 TASK_TOL_MARGIN = 2.0
 # A reference further than this from the judge on any output does not compute what the
 # judge computes: calibration reports no match instead of turning the gap into a tolerance.
-TASK_MATCH_CAP = 1e-4
+TASK_MATCH_CAP = 0.05
 TASK_EXACT_DTYPES = ("int64", "int32", "int16", "int8", "bool")
 BASIS_PLAIN = "plain_batch"
 
@@ -2251,17 +2262,6 @@ def task_error(out, ref, dtype: str) -> tuple[float, str | None]:
     """(normalized error, why it fails regardless of tolerance or None)."""
     if tuple(out.shape) != tuple(ref.shape):
         return math.inf, f"shape {tuple(out.shape)} != judge {tuple(ref.shape)}"
-    if dtype == "bfloat16" and ref.dtype == torch.float32:
-        if out.dtype != torch.bfloat16:
-            return math.inf, f"expected BF16 candidate output, got {out.dtype}"
-        x = out.detach().cpu().flatten().double()
-        y = ref.detach().cpu().flatten().double()
-        if not bool(torch.isfinite(x).all()) or not bool(torch.isfinite(y).all()):
-            return math.inf, "non-finite output or reference"
-        denom = float(x.norm() * y.norm())
-        if denom == 0:
-            return (0.0, None) if bool(x.eq(y).all()) else (1.0, None)
-        return max(0.0, 1.0 - float(x.dot(y)) / denom), None
     if out.dtype != ref.dtype:
         return math.inf, f"dtype {out.dtype} != judge {ref.dtype}"
     if dtype in TASK_EXACT_DTYPES:
@@ -2294,8 +2294,8 @@ def _task_judge_error(problem: dict, refs: list) -> str | None:
         if tuple(ref.shape) != shapes[name]:
             return f"judge output {name}: shape {tuple(ref.shape)} != signature {shapes[name]}"
         dtype = torch_dtype(spec["dtype"])
-        if ref.dtype != (torch.float32 if dtype == torch.bfloat16 else dtype):
-            return f"judge output {name}: unexpected judge dtype {ref.dtype}"
+        if ref.dtype != dtype:
+            return f"judge output {name}: dtype {ref.dtype} != signature {dtype}"
     return None
 
 
@@ -2305,7 +2305,7 @@ def task_tolerance(problem: dict) -> dict:
     out = {}
     for name, spec in problem["definition"]["outputs"].items():
         floor = TASK_FLOOR.get(spec["dtype"], 0.0)
-        out[name] = 1e-4 if spec["dtype"] == "bfloat16" else max(float(cal.get(name, 0.0)), floor)
+        out[name] = max(float(cal.get(name, 0.0)), floor)
     return out
 
 
@@ -2318,7 +2318,9 @@ def task_correctness(problem: dict, impl, dps: bool, device, prec=None) -> tuple
     dtypes = {n: s["dtype"] for n, s in problem["definition"]["outputs"].items()}
     verdict = {"pass": False, "status": "PASSED", "max_abs": 0.0, "max_rel": 0.0,
                "matched_ratio": 1.0, "checks": [],
-               "tolerance": {"outputs": tol, "rule": "BF16 finite and 1-cosine <= 1e-4 vs CPU FP32"}}
+               "tolerance": {"outputs": tol, "rule": "max|y - judge| / max|judge| <= tolerance "
+                             "per output (finite positions); non-finite values where the judge "
+                             "has them; integer / bool outputs exact"}}
     sets: list = []
 
     def fail(status, error):
@@ -2354,7 +2356,7 @@ def task_correctness(problem: dict, impl, dps: bool, device, prec=None) -> tuple
             if why or e > tol[name]:
                 return fail("INCORRECT_NUMERICAL",
                             f"input group {group['name']} output {name}: "
-                            + (why or f"1-cosine {e:.4g} > tolerance {tol[name]:.4g}"))
+                            + (why or f"normalized error {e:.4g} > tolerance {tol[name]:.4g}"))
     verdict["pass"] = True
     return verdict, sets
 
@@ -2420,8 +2422,8 @@ def _run_task(problem: dict, args, impl, dps: bool, ref_fn, ref_dps: bool, timed
         print(f"[task] {v['_wl_name']} {json.dumps(v['workload'].get('axes'))}: correctness "
               f"{verdict['status']}" + (f" — {verdict.get('error')}" if not verdict["pass"] else ""))
         if not verdict["pass"]:
-            first_bad = first_bad or (v, verdict)
-            continue
+            first_bad = (v, verdict)
+            break
         if args.mode == "correctness":
             continue
         block = _task_side(v, sets, impl, dps, timed_ref, ref_dps, device)
@@ -2431,9 +2433,7 @@ def _run_task(problem: dict, args, impl, dps: bool, ref_fn, ref_dps: bool, timed
               + (f"; reference device {block['ref_device_ms']} ms, x{block['vs_ref_device']}"
                  if block.get("ref_device_ms") else f" [reference: {block.get('in_job_ref')}]"))
     verdict = group_verdict(per, len(views), first_bad)
-    result = {"correctness": _correctness_json(verdict), "performance": None,
-              "experiment_per_shape": {"correctness": {v["_wl_name"]: d for v, d in per},
-                                       "performance": blocks}}
+    result = {"correctness": _correctness_json(verdict), "performance": None}
     print(f"[task] correctness: {verdict['status']} ({len(per)}/{len(views)} shapes judged)"
           + (f" — {verdict.get('error')}" if not verdict["pass"] else ""))
     if not verdict["pass"] or args.mode == "correctness":

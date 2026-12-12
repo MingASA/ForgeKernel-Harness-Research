@@ -1,0 +1,27 @@
+{
+  "task": "gate16",
+  "iteration": 17,
+  "session": "1796523260675810843-27472.prompt.txt",
+  "commit": "28377a73ef7c7e25b32b7dd7ab0a5a6aef208afd",
+  "source": "46155095f7d7be1b4b7b3da70170e2b8b74ee9f0b643a8854faee2bae6125aa8",
+  "last_status": 16,
+  "history": "31660a0cbbc9e124266b8505d98acc755ac688eb58dbd1419c5a036a96d2a0b7",
+  "case": "gate16-17-retire",
+  "sha256": "f956191b2cbd2bfe12dee5eaf9e8b504ab2826533c51561ae605852cbf52b227",
+  "rep": 1,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:49.525896+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 179,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14848,
+    "output_tokens": 524,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 530 544\n          // D0.16 batch + D0.16 word decode, reordered so the four B-slot raw words\n          // are decoded into all sixteen pair_raw/hmul2 fragments before the first\n          // HMMA is issued, giving the ALU decode a longer independent run and letting\n          // the tensor pipe drain in a single burst after the decode retires.\n          uint32_t B0[2][4], B1[2][4];\n#pragma unroll\n          for (int c = 0; c < 2; c++) {\n            const uint32_t ww[4] = {W[c].x, W[c].y, W[c].z, W[c].w};\n#pragma unroll\n            for (int q = 0; q < 4; q++) {\n              B0[c][q] = hmul2(pair_raw(ww[q] << 12), sc2[2 * q]);\n              B1[c][q] = hmul2(pair_raw(ww[q] << 8), sc2[2 * q]);\n            }\n          }\n#pragma unroll\n          for (int c = 0; c < 2; c++) {\n            const uint32_t ww[4] = {W[c].x, W[c].y, W[c].z, W[c].w};\n#pragma unroll\n            for (int q = 0; q < 4; q++) {\n              const uint32_t b10 = hmul2(pair_raw(ww[q] << 4), sc2[2 * q + 1]);\n              const uint32_t b11 = hmul2(pair_raw(ww[q]), sc2[2 * q + 1]);\n              mma16816(acc[2 * q][0], acc[2 * q][1], acc[2 * q][2], acc[2 * q][3], A0[c], 0u,\n                       A2[c], 0u, B0[c][q], B1[c][q]);\n              mma16816(acc[2 * q + 1][0], acc[2 * q + 1][1], acc[2 * q + 1][2],\n                       acc[2 * q + 1][3], A0[c], 0u, A2[c], 0u, b10, b11);\n            }\n          }\nEND\nEXHAUSTED",
+  "seconds": 2.255
+}

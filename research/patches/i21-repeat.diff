@@ -1,0 +1,77 @@
+--- a/kernel.cu
++++ b/kernel.cu
+@@ -474,18 +474,60 @@
+   extern __shared__ __align__(128) uint8_t smem[];
+   int* cum = (int*)(smem + 3 * STRIDE);
+   int* offs_i = cum + 385;
+-
++  int* seg = offs_i + 385;
+   int tid = threadIdx.x;
+   for (int i = tid; i < 385; i += 256) offs_i[i] = (int)offsets[i];
+   __syncthreads();
++
++  int w = tid >> 5;
++  int lane = tid & 31;
++  int base = w * 48;
++  int e1 = base + lane;
++  int b1 = (offs_i[e1 + 1] - offs_i[e1] + BM - 1) / BM;
++  int b2 = 0;
++  if (lane < 16) {
++    int e2 = base + 32 + lane;
++    b2 = (offs_i[e2 + 1] - offs_i[e2] + BM - 1) / BM;
++  }
++
++  int inc1 = b1;
++  #pragma unroll
++  for (int off = 1; off < 32; off <<= 1) {
++    int n = __shfl_up_sync(0xffffffffu, inc1, off);
++    if (lane >= off) inc1 += n;
++  }
++  int ex1 = inc1 - b1;
++  int inc2 = b2;
++  #pragma unroll
++  for (int off = 1; off < 32; off <<= 1) {
++    int n = __shfl_up_sync(0xffffffffu, inc2, off);
++    if (lane >= off) inc2 += n;
++  }
++  int total1 = __shfl_sync(0xffffffffu, inc1, 31);
++  int total2 = __shfl_sync(0xffffffffu, inc2, 31);
++  int ex2 = total1 + inc2 - b2;
++
++  cum[e1] = ex1;
++  if (lane < 16) cum[base + 32 + lane] = ex2;
++  if (lane == 0) seg[w] = total1 + total2;
++  __syncthreads();
++
+   if (tid == 0) {
+     int acc = 0;
+-    for (int e = 0; e < 384; ++e) {
+-      cum[e] = acc;
+-      int tk = offs_i[e + 1] - offs_i[e];
+-      acc += (tk + BM - 1) / BM;
++    #pragma unroll
++    for (int ww = 0; ww < 8; ++ww) {
++      int t = seg[ww];
++      seg[ww] = acc;
++      acc += t;
+     }
+     cum[384] = acc;
++  }
++  __syncthreads();
++
++  {
++    int add = seg[w];
++    cum[e1] += add;
++    if (lane < 16) cum[base + 32 + lane] += add;
+   }
+   __syncthreads();
+ 
+@@ -565,7 +607,7 @@
+     // stage s+2) -> fragment 1 chain -> window (fragment 0 of stage s+1) ->
+     // wait -> promote -> next stage's fragment 0 dequant. Exactly one chain
+     // outstanding; the ALU dequant is never inside a chain's window.
+-#pragma unroll 1
++#pragma unroll 3
+     for (int s = 0; s < 3; ++s) {
+       uint8_t* sa = smem + s * STRIDE;
+       uint8_t* wsm = sa + WGOFF;

@@ -1,0 +1,3 @@
+{"kind": "start", "device": "NVIDIA H200", "torch": "2.9.1+cu130", "cuda": "13.0", "nvcc": "Build cuda_13.0.r13.0/compiler.36260728_0"}
+{"kind": "load", "stage": "cold", "filename": "d40.cu", "stable": "1", "seconds": 43.53855068096891}
+{"kind": "load", "stage": "cold", "filename": "d42_u3.cu", "stable": "1", "seconds": 44.31340328324586}

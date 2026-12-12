@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 20,
+  "session": "1796522921950879906-4321.prompt.txt",
+  "commit": "4b62cdae00862fbd71fa274a83a1f1dc71a26da2",
+  "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+  "last_status": 19,
+  "history": "b0e4b261cb4e78e2046b502a1c72264d730ce5eaa6dcb2f7e2cfe888a99922f3",
+  "case": "down-20-standing",
+  "sha256": "58876312f01f2af21fd947d030ed8714fe891ee2c2c6e7a370b16260dfc7d7c8",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:55.009634+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 728,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 12800,
+    "output_tokens": 250,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 561 573\n    fence_async_shared();\n    uint32_t a4reg[4][4];\n#pragma unroll\n    for (int j = 0; j < 4; ++j) {\n      uint2 w = ld_shared_v2(sm_addr(smem + WGOFF + wg * 8192 + j * 1024 + lw * 8));\n      a4reg[j][0] = w.x;\n      a4reg[j][1] = w.y;\n    }\n    dequant_raw(a4reg, smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4);\n#pragma unroll\n    for (int j = 0; j < 4; ++j) {\n      areg[0][j][0] = a4reg[j][0];\n      areg[0][j][1] = a4reg[j][1];\n      areg[0][j][2] = a4reg[j][2];\n      areg[0][j][3] = a4reg[j][3];\n    }\nEND",
+  "seconds": 1.736
+}

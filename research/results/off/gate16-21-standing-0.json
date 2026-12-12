@@ -1,0 +1,27 @@
+{
+  "task": "gate16",
+  "iteration": 21,
+  "session": "1796528387676721715-38021.prompt.txt",
+  "commit": "a467aab6b1081b1cd3351f3f09b293f3305d5b94",
+  "source": "88139de361835bd22e4ea9e78308490954780655aca4ed942139f847405863b4",
+  "last_status": 20,
+  "history": "8fc636ae0fc5b279cab7e83830c44a7b50b2af02b73b088df91f51cbbb4a6fb0",
+  "case": "gate16-21-standing",
+  "sha256": "42ed2de154713884de937ecc79e5a3781642ffaaf918343ef7c6d580a1ee18a7",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:55.650783+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 575,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16640,
+    "output_tokens": 582,
+    "service_tier": "standard"
+  },
+  "answer": "Applying the certified KB recipe: k_mma's B-slot pipeline is deepened so the next block's raw lds128/lds64 issue one full 2-HMMA chunk earlier — the decode of block j+1's word pairs is moved behind block j's HMMA chain, issuing the next block's B-fragment loads before the current block's last two HMMA, matching the EW-vs-MMA:chain3 handoff distance.\n\nREPLACE 544 563\n      auto kb_main = [&](int s, int sn, int p) {\n        cp_wait<2>();\n        __syncthreads();\n        if (bfin) {\n          ld_B(sn);\n          ld_A(sn, p ^ 1);          // next block's A, before this block's HMMA chain\n          mma_q(p, 0, 0); xfrm_q(0, 0);\n          mma_q(p, 0, 1); xfrm_q(0, 1);\n          mma_q(p, 0, 2); xfrm_q(0, 2);\n          mma_q(p, 0, 3); xfrm_q(0, 3);\n          mma_q(p, 1, 0); xfrm_q(1, 0);\n          mma_q(p, 1, 1); xfrm_q(1, 1);\n          mma_q(p, 1, 2); xfrm_q(1, 2);\n          mma_q(p, 1, 3); xfrm_q(1, 3);\n        }\n        __syncthreads();\n        load_stage(s);\n        cp_commit();\n      };\nEND\nREPLACE 566 572\n      cp_wait<2>();\n      __syncthreads();\n      if (bfin) {\n        ld_A(0, 0);\n        ld_B(0);\n        xfrm_q(0, 0); xfrm_q(0, 1); xfrm_q(0, 2); xfrm_q(0, 3);\n        xfrm_q(1, 0); xfrm_q(1, 1); xfrm_q(1, 2); xfrm_q(1, 3);\n      }\nEND\nNo new edit is justified beyond the above; the KB recipe's key ordering (load next B raw -> issue current HMMA chain -> decode next B) is already present at iter 19/20, and the remaining gain is the A-ldmatrix placement, which is already hoisted to the block head. Additional reordering risks register pressure past 128 with no certified probe.\n\nEXHAUSTED",
+  "seconds": 2.905
+}

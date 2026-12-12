@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 20,
+  "session": "1796522921950879906-4321.prompt.txt",
+  "commit": "4b62cdae00862fbd71fa274a83a1f1dc71a26da2",
+  "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+  "last_status": 19,
+  "history": "b0e4b261cb4e78e2046b502a1c72264d730ce5eaa6dcb2f7e2cfe888a99922f3",
+  "case": "down-20-retire",
+  "sha256": "33a45ce8462aecac1c87e6abb3a087b8449934767124414610018c545949b999",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:50.585505+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 4742,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8704,
+    "output_tokens": 1310,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 550 560\n    // D0.10 lazy scale prefetch: the stage-0 input scale is prefetched here\n    // (right after the prologue's cp_wait/barrier/fence) so that fragment 0's\n    // dequant boundary reads it from registers. The per-stage late prefetch in\n    // the stage-body window is removed; the s+1 scale is instead fetched in\n    // the stage body's second window via a direct LDS.64 that is issued\n    // alongside the handoff, keeping the fragment-0 window free of scale work.\n    uint32_t areg[2][4][4];\n    float scl[2 * (NREG / 4)];  // late input-scale prefetch (v2, v0)\n\n    cp_wait<1>();  // stage 0 arrived; stage 1 stays in flight\n    __syncthreads();\n    fence_async_shared();\n    fill_raw(areg[0], smem + WGOFF, wg * 8192, 4, lw);\n    dequant_raw(areg[0], smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4);\nEND\nREPLACE 583 595\n      int woff1 = (s < 2) ? (wg * 8192 + 4096) : (wg * 2048 + 1024);\n      fill_raw(areg[1], wsm, woff1, nj, lw);\n      {\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[0], acc[0], scl);\nEND\nREPLACE 596 630\n      int col1_0 = wg * 128 + 64 + m0;\n      dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n      {\n        // prefetch the input scale for fragment 1's promotion into scl_hi\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\n\n      // ---- fragment 1: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: stage-s+1 handoff (cp.async wait + CTA barrier + refill of\n      //      stage s+2) and fragment 0 of stage s+1's packed-word fill ----\n      if (s + 1 < 3) {\n        cp_wait<0>();  // stage s+1 has arrived\n        __syncthreads();\n        fence_async_shared();\n        if (s + 2 < 3) {\n          load_stage<BM>(smem, s + 2, inp, isc, wt, wst, e, n_tile, row_lo,\n                         valid, tid);\n        }\n        cp_commit();\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n      }\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[1], acc[1], scl);\n\n      // ---- dequant fragment 0 of stage s+1 (fills the carried parity) ----\n      if (s + 1 < 3) {\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        dequant_raw(areg[0], smem + (s + 1) * STRIDE + BSOFF, wg * 128 + m0,\n                    wg * 128 + m0 + 8, njn);\n        // prefetch the input scale for stage s+1 fragment 0's promotion\n        float* asmpn = (float*)(smem + (s + 1) * STRIDE + ASOFF);\n        const float* spn = asmpn + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(spn + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\nEND\n\nPrediction: the fragment-0 in-flight window (previously carrying 4 LDS.64 fragment fills plus 3 LDS.64.f32 scale loads) will now contain only the 4 LDS.64 fills, and the 3 scale LDS.64.f32 loads will move into the post-wait fragment-1 dequant region and into the second-window handoff, shifting the per-stage ILP balance without changing register counts at either path.",
+  "seconds": 4.422
+}

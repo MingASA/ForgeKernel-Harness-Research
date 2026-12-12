@@ -1,13 +1,16 @@
-from pathlib import Path
 import csv
+import hashlib
 import json
 import os
-import hashlib
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("FK_DATA", HERE.parents[1] / "experiment")).resolve()
-TASKS = {"down": DATA / "parallel/down-w4a8", "gate8": DATA,
-         "gate16": DATA / "parallel/gate-up-w4a16"}
+TASKS = {
+    "down": DATA / "parallel/down-w4a8",
+    "gate8": DATA,
+    "gate16": DATA / "parallel/gate-up-w4a16",
+}
 OUT = HERE / "results"
 WORK = HERE.parent / ".artifacts"
 

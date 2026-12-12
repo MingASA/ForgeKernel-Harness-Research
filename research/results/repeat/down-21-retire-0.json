@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 21,
+  "session": "1796523459172392568-5280.prompt.txt",
+  "commit": "ec2de6eba0806ab6e827c1df611d3a89d43a94ac",
+  "source": "d9472445776eec414118fe178a5c293775dce43bf13c3bae6f1dd47a1379beb0",
+  "last_status": 20,
+  "history": "f219218484d636ce1082a317b5dea1637f32d69c99a2a84bb89eef704ca759ee",
+  "case": "down-21-retire",
+  "sha256": "9ce5ced6a20ace4954542c95c03e7261c7cd4a5ea43007d0d61b6b8a12691d93",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:49:58.659345+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 166,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13952,
+    "output_tokens": 16538,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 15890
+    }
+  },
+  "answer": "The serial 384-step thread-0 expert-prefix loop will be replaced by warp SHFL scans plus an 8-step segment scan, shortening kernel startup while keeping the mainloop schedule and launch-bounds register targets unchanged.\nREPLACE 476 490\n  int* offs_i = cum + 385;\n  int* seg = offs_i + 385;\n  int tid = threadIdx.x;\n  for (int i = tid; i < 385; i += 256) offs_i[i] = (int)offsets[i];\n  __syncthreads();\n\n  int w = tid >> 5;\n  int lane = tid & 31;\n  int base = w * 48;\n  int e1 = base + lane;\n  int b1 = (offs_i[e1 + 1] - offs_i[e1] + BM - 1) / BM;\n  int b2 = 0;\n  if (lane < 16) {\n    int e2 = base + 32 + lane;\n    b2 = (offs_i[e2 + 1] - offs_i[e2] + BM - 1) / BM;\n  }\n\n  int inc1 = b1;\n  #pragma unroll\n  for (int off = 1; off < 32; off <<= 1) {\n    int n = __shfl_up_sync(0xffffffffu, inc1, off);\n    if (lane >= off) inc1 += n;\n  }\n  int ex1 = inc1 - b1;\n  int inc2 = b2;\n  #pragma unroll\n  for (int off = 1; off < 32; off <<= 1) {\n    int n = __shfl_up_sync(0xffffffffu, inc2, off);\n    if (lane >= off) inc2 += n;\n  }\n  int total1 = __shfl_sync(0xffffffffu, inc1, 31);\n  int total2 = __shfl_sync(0xffffffffu, inc2, 31);\n  int ex2 = total1 + inc2 - b2;\n\n  cum[e1] = ex1;\n  if (lane < 16) cum[base + 32 + lane] = ex2;\n  if (lane == 0) seg[w] = total1 + total2;\n  __syncthreads();\n\n  if (tid == 0) {\n    int acc = 0;\n    #pragma unroll\n    for (int ww = 0; ww < 8; ++ww) {\n      int t = seg[ww];\n      seg[ww] = acc;\n      acc += t;\n    }\n    cum[384] = acc;\n  }\n  __syncthreads();\n\n  {\n    int add = seg[w];\n    cum[e1] += add;\n    if (lane < 16) cum[base + 32 + lane] += add;\n  }\n  __syncthreads();\nEND",
+  "seconds": 63.921
+}

@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 21,
+  "session": "1796523459172392568-5280.prompt.txt",
+  "commit": "ec2de6eba0806ab6e827c1df611d3a89d43a94ac",
+  "source": "d9472445776eec414118fe178a5c293775dce43bf13c3bae6f1dd47a1379beb0",
+  "last_status": 20,
+  "history": "f219218484d636ce1082a317b5dea1637f32d69c99a2a84bb89eef704ca759ee",
+  "case": "down-21-standing",
+  "sha256": "b3158b7a981463c22529d30228175045da3698def4b3e5a1226645eedbe00ef1",
+  "rep": 1,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:39:06.077924+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 726,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13440,
+    "output_tokens": 619,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 55 68\n__device__ __forceinline__ void cp_async_cg16(uint32_t dst, const void* src,\n                                              bool pred) {\n  uint32_t sz = pred ? 16u : 0u;\n  asm volatile(\n      \"cp.async.cg.shared.global.L2::256B [%0], [%1], 16, %2;\\n\" ::\"r\"(dst),\n      \"l\"(src), \"r\"(sz));\n}\n\n__device__ __forceinline__ void cp_async_ca16(uint32_t dst, const void* src,\n                                              bool pred) {\n  uint32_t sz = pred ? 16u : 0u;\n  asm volatile(\n      \"cp.async.ca.shared.global.L2::256B [%0], [%1], 16, %2;\\n\" ::\"r\"(dst),\n      \"l\"(src), \"r\"(sz));\n}\nEND\nREPLACE 587 594\n      {\n        const float* sp = asmp + 2 * t0;\n        float a0, a1, a2, a3, a4, a5;\n        asm volatile(\n            \"ld.shared.f32 %0, [%6];\\n\"\n            \"ld.shared.f32 %1, [%6+8];\\n\"\n            \"ld.shared.f32 %2, [%6+16];\\n\"\n            \"ld.shared.f32 %3, [%6+24];\\n\"\n            \"ld.shared.f32 %4, [%6+32];\\n\"\n            \"ld.shared.f32 %5, [%6+40];\\n\"\n            : \"=f\"(a0), \"=f\"(a1), \"=f\"(a2), \"=f\"(a3), \"=f\"(a4), \"=f\"(a5)\n            : \"r\"(sm_addr(sp)));\n        scl[0] = a0; scl[1] = a1; scl[2] = a2;\n        scl[3] = a3; scl[4] = a4; scl[5] = a5;\n      }\nEND\nI split the per-thread scale prefetch into six scalar `ld.shared.f32` issues (byte-offset addressing, no v2 pairing) so the 6 loads dispatch as independent single-issue LDS ops interleaved by the scheduler with the 4 `ld.shared.v2` fragment fills in chain 0's window, instead of 3 back-to-back 8-byte vector LDS that the scoreboard can serialize behind the first return; register-resident scale values and the NREG/4-general shape are preserved for both BM paths (NREG/4 = 1 for bM8 → scl only has 2 entries, so guard the scalar block by NREG).",
+  "seconds": 2.769
+}

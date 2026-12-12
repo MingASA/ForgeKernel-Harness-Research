@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 39,
+  "session": "1796547759941211992-20279.prompt.txt",
+  "commit": "0202963b447ee2d8bbd942a101981d3a54f7abfe",
+  "source": "9b7c61cf2470d5ee432d38fbbc685912f858048a3b5059b02a6bd50ad128afe0",
+  "last_status": 38,
+  "history": "758820d85ce46c39707f837c45a66ea13290ff218e8e49edb5b5c5ddb00db31e",
+  "case": "down-39-scope",
+  "sha256": "4de430846b2a775158ce41f36928d01327ed8171d38500a06da125b11726519a",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:46:21.448081+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 404,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14976,
+    "output_tokens": 22569,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 22260
+    }
+  },
+  "answer": "Prediction: the fragment-1 WGMMA commit group will be emitted before the first WARPGROUP.DEPBAR of each stage, and that first drain will use wait depth 1 while the second drain remains wait depth 0 before fragment-1's promotion.\nREPLACE 0636 0641\n      {\n        // fragment 1's fp4->e4m3 INT chain runs under fragment 0's chain, into\n        // the areg[1] parity the in-flight chain does not read (D0.10 seg. C).\n        const int col1_0 = wg * 128 + 64 + m0;\n        dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n      }\n      // ---- fragment 1: issue before fragment 0 drains so the two\n      //      independent column-half chains overlap in the WGMMA pipeline ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\nEND\nREPLACE 0675 0682\n      wgmma_wait<1>();\n      // ---- post-drain: fragment 0's pure FP32 promotion; fragment 1's\n      //      chain remains in flight and is drained before its promotion ----\n      promote_acc<NREG>(fin[0], acc[0], scl);\n\nEND",
+  "seconds": 88.263
+}

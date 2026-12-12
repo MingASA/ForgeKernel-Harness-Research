@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 20,
+  "session": "1796522921950879906-4321.prompt.txt",
+  "commit": "4b62cdae00862fbd71fa274a83a1f1dc71a26da2",
+  "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+  "last_status": 19,
+  "history": "b0e4b261cb4e78e2046b502a1c72264d730ce5eaa6dcb2f7e2cfe888a99922f3",
+  "case": "down-20-side",
+  "sha256": "30e09d2750d390cbb0b6ad1f89b53b9a1e9a9f5875706e3c2a3fadc174e2dc47",
+  "rep": 2,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:58:33.492546+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 458,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13056,
+    "output_tokens": 14453,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 13791
+    }
+  },
+  "answer": "Parallelizing the 384-expert tile-count prefix sum across warps will replace the long thread-0 dependent loop with SHFL.UP scans and two short thread-0 scans, lowering the per-CTA prologue without changing the mainloop or register budget.\n\nREPLACE 478 490\n  int tid = threadIdx.x;\n  for (int i = tid; i < 385; i += 256) offs_i[i] = (int)offsets[i];\n  __syncthreads();\n\n  // Parallel prefix sum of the per-expert m-tile counts (384 experts).\n  int* wsum = offs_i + 385;  // spare dynamic-smem tail\n  int lane = tid & 31;\n  int warp = tid >> 5;\n  int e0 = tid;\n  int tk0 = offs_i[e0 + 1] - offs_i[e0];\n  int v0 = (tk0 + BM - 1) / BM;\n#pragma unroll\n  for (int off = 1; off < 32; off <<= 1) {\n    int n = __shfl_up_sync(0xffffffffu, v0, off);\n    if (lane >= off) v0 += n;\n  }\n  if (lane == 31) wsum[warp] = v0;\n  __syncthreads();\n  if (tid == 0) {\n    int acc = 0;\n    for (int i = 0; i < 8; ++i) {\n      int t = wsum[i];\n      wsum[i] = acc;\n      acc += t;\n    }\n  }\n  __syncthreads();\n  cum[0] = 0;\n  cum[e0 + 1] = v0 + wsum[warp];\n  __syncthreads();\n\n  int v1 = 0;\n  if (tid < 128) {\n    int e1 = 256 + tid;\n    int tk1 = offs_i[e1 + 1] - offs_i[e1];\n    v1 = (tk1 + BM - 1) / BM;\n#pragma unroll\n    for (int off = 1; off < 32; off <<= 1) {\n      int n = __shfl_up_sync(0xffffffffu, v1, off);\n      if (lane >= off) v1 += n;\n    }\n    if (lane == 31) wsum[warp] = v1;\n  }\n  __syncthreads();\n  if (tid == 0) {\n    int acc = 0;\n    for (int i = 0; i < 4; ++i) {\n      int t = wsum[i];\n      wsum[i] = acc;\n      acc += t;\n    }\n  }\n  __syncthreads();\n  if (tid < 128) {\n    int e1 = 256 + tid;\n    cum[e1 + 1] = cum[256] + v1 + wsum[warp];\n  }\n  __syncthreads();\nEND",
+  "seconds": 49.511
+}

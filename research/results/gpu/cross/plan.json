@@ -1,0 +1,43 @@
+{
+  "cases": [
+    "d40",
+    "d43",
+    "d44",
+    "d43_u3",
+    "long_down-21-retire-0",
+    "repeat_down-21-retire-0",
+    "d43_u3_scan",
+    "d43_u3_rep",
+    "d45",
+    "d56",
+    "d57",
+    "d58",
+    "repeat_down-38-retire-0"
+  ],
+  "seeds": [
+    220009,
+    230003,
+    240007
+  ],
+  "samples": 11,
+  "calls": 32,
+  "inputs": {
+    "bench.py": "582a237802528fe6ba99b4713b6021ed6b3f93ced955cfcefd9b9cf2524dcda3",
+    "down.py": "84b84c4e13d8f250e25b0b51693f31988a1621620187682aab3677120de7fd1a",
+    "remote.sh": "4374a73d0d1e7a5cf54da8cf2c99d7288e93cbdcfc1b5b9fb641fbc0f17f3808",
+    "leaderboard.py": "e9eae60ea85a0d9ff15b9ca95212dc9e4d09dd9e944330137b8560ebdb5178b0",
+    "d40.cu": "20fe46104f37bd9b4f0e2fc99c4d26d2136e1293c9f155c56509ef232de2d10e",
+    "d43.cu": "d9472445776eec414118fe178a5c293775dce43bf13c3bae6f1dd47a1379beb0",
+    "d44.cu": "46a70d741f6cf3a0b513ad73e0e2f6a78a52762188ea484ce7cd596454168a2c",
+    "d43_u3.cu": "9049647eda40a1aaca6abdb8e225b2fdbc162a2a39a1dd14f5ea056ac8ba903c",
+    "long_down-21-retire-0.cu": "a2cba42cd6a42ba04715749f821ebac45f037e14def73925a3bbbb7d13410be4",
+    "repeat_down-21-retire-0.cu": "02b8aa54f413db2fabc75bd851e5be4aa533bd8516189d941ee88c5bc35ea4cc",
+    "d43_u3_scan.cu": "5ecf21fa6929b4d6a60abcf85c92ecb4340b33f6053e94cdf51d11ee46e8797e",
+    "d43_u3_rep.cu": "33d87fea00d6bae884442bc017012018809050f79368d1433615aadbc8001abf",
+    "d45.cu": "2b52ae76de65e76d7327f8bb39f21c2bca92325d1c2d4fb5dfb8746bc676ffdf",
+    "d56.cu": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+    "d57.cu": "9b7c61cf2470d5ee432d38fbbc685912f858048a3b5059b02a6bd50ad128afe0",
+    "d58.cu": "648b850004a5060f240d66051c8a7e0c504f2f88309b1f17686f9303af5c5c71",
+    "repeat_down-38-retire-0.cu": "93b3b31171152c591d203e8147efac46b53e8cb254aad8461f6e7f5758d2e18d"
+  }
+}

@@ -32,7 +32,7 @@ fi
 HERE="$(dirname "${BASH_SOURCE[0]}")"
 PY="${FK_AGENT_PY:-python3}"
 
-ARGS=(--dangerously-skip-permissions --strict-mcp-config --disallowedTools Agent WebSearch WebFetch)
+ARGS=(--dangerously-skip-permissions)
 if [ -n "$EFFORT" ]; then
     ARGS+=(--effort "$EFFORT")
 fi

@@ -24,7 +24,7 @@ done
 echo "$(date -u +%FT%TZ) select=$device $label" >&2
 docker run --rm --pull never --network none --cap-drop ALL --security-opt no-new-privileges \
     --entrypoint timeout --name "$label" --read-only --gpus "device=$device" --cpus=5 --memory=24g --pids-limit=512 \
-    --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=2g -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+    --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=2g -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=4 -e MKL_NUM_THREADS=4 -e PYTHONDONTWRITEBYTECODE=1 \
     -v "$PWD:/study:ro" -w /study "$image" -k 5 360 python -u bench.py &
 job=$!
 cleanup() { docker stop -t 2 "$label" >/dev/null 2>&1 || true; }

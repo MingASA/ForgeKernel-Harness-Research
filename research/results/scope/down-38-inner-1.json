@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 38,
+  "session": "1796547124043057617-19019.prompt.txt",
+  "commit": "8bb740a3f8451127af41b660db3a624c9098ab6c",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 37,
+  "history": "f611beb2112eac1fa4322ea87efe007fb0c2dd8c83213654a45996c54a562eff",
+  "case": "down-38-inner",
+  "sha256": "c2307933d816adb26bdf779e01465b2ca2b6eca1aff8f6ef4dad171af00cc3f1",
+  "rep": 1,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:58:33.479239+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 407,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14720,
+    "output_tokens": 9644,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 9281
+    }
+  },
+  "answer": "ptxas will emit the stage-(s+1) areg[0] PRMT/LOP3 dq_word chain before `wgmma.wait_group.sync.aligned 0`, leaving only the FP32 promote_acc FFMA stream after the drain.\nREPLACE 707 728\n      if (s + 1 < 3) {\n        cp_wait<1>();  // stage s+1 arrived (stage s+2's group stays in flight)\n        __syncthreads();\n        fence_async_shared();\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n        const uint8_t* nbsm = smem + (s + 1) * STRIDE + BSOFF;\n        dequant_raw(areg[0], nbsm, wg * 128 + m0, wg * 128 + m0 + 8, njn);\n      }\n      wgmma_wait<0>();\n      // ---- post-drain: fragment 1's promotion; the next stage's fragment-0\n      //      fp4->e4m3 INT chain ran before the drain, inside the fragment-1\n      //      in-flight window (areg[0] is not read by this chain) ----\n      promote_acc<NREG>(fin[1], acc[1], scl);\nEND",
+  "seconds": 36.159
+}

@@ -1,0 +1,30 @@
+{
+  "task": "gate16",
+  "iteration": 22,
+  "session": "1796529593532857548-41236.prompt.txt",
+  "commit": "5105c5933526e39e936c6e1831f65c9e3b779d2b",
+  "source": "5303c21a79f12f501eaa7fd44893a026305da8b82e80f6156ca8400010f1d343",
+  "last_status": 21,
+  "history": "f60bda33156c3eb28b0aa759889f7aa2c8a8f9463374e1e5dd6ecdb8df06010d",
+  "case": "gate16-22-standing",
+  "sha256": "64d33084803690ab245cba84b816921296406dc2e8787d54fc7fc2c06082c735",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:39:38.101837+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 170,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16256,
+    "output_tokens": 20076,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 19794
+    }
+  },
+  "answer": "Extending the decoded-B ring from two to three chunks ahead lengthens the pair_raw/hmul2-to-HMMA dependency distance, letting the tensor-core chain issue under the previous EW decode and reducing scoreboard stalls without changing the ring or barriers.\nREPLACE 540 546\n      auto run8 = [&](int p, int pn) {\n#pragma unroll\n        for (int t = 0; t < 8; t++) {\n          mma_chunk(p, t);\n          dec(p, pn, t + 3);\n        }\n      };\nEND\nREPLACE 554 560\n      // Prime: block 0's first three chunks are decoded before the first mma.\n      cp_wait<2>();\n      __syncthreads();\n      ld_A(0, 0);\n      ld_Braw(0, 0);\n      dec(0, 0, 0);\n      dec(0, 0, 1);\n      dec(0, 0, 2);\nEND\nREPLACE 596 600\n#pragma unroll\n      for (int t = 0; t < 8; t++) {\n        mma_chunk(1, t);\n        if (t + 3 < 8) dec(1, 0, t + 3);\n      }\nEND",
+  "seconds": 78.486
+}

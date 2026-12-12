@@ -1,0 +1,27 @@
+{
+  "task": "gate16",
+  "iteration": 21,
+  "session": "1796528387676721715-38021.prompt.txt",
+  "commit": "a467aab6b1081b1cd3351f3f09b293f3305d5b94",
+  "source": "88139de361835bd22e4ea9e78308490954780655aca4ed942139f847405863b4",
+  "last_status": 20,
+  "history": "8fc636ae0fc5b279cab7e83830c44a7b50b2af02b73b088df91f51cbbb4a6fb0",
+  "case": "gate16-21-retire",
+  "sha256": "31485d8e7454699c603d7b214bd55ddfd675fe427c7ade6335789c38d8568cb2",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:39:09.167546+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 255,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16896,
+    "output_tokens": 1329,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 545 563\n      auto kb_main = [&](int s, int sn, int p) {\n        cp_wait<2>();\n        __syncthreads();\n        ld_B(sn);\n        ld_A(sn, p ^ 1);\n        mma_q(p, 0, 0); xfrm_q(0, 0);\n        mma_q(p, 0, 1); xfrm_q(0, 1);\n        mma_q(p, 0, 2); xfrm_q(0, 2);\n        mma_q(p, 0, 3); xfrm_q(0, 3);\n        mma_q(p, 1, 0); xfrm_q(1, 0);\n        mma_q(p, 1, 1); xfrm_q(1, 1);\n        mma_q(p, 1, 2); xfrm_q(1, 2);\n        mma_q(p, 1, 3); xfrm_q(1, 3);\n        __syncthreads();\n        load_stage(s);\n        cp_commit();\n      };\nEND\nREPLACE 564 572\n      cp_wait<2>();\n      __syncthreads();\n      ld_A(0, 0);\n      ld_B(0);\n      xfrm_q(0, 0); xfrm_q(0, 1); xfrm_q(0, 2); xfrm_q(0, 3);\n      xfrm_q(1, 0); xfrm_q(1, 1); xfrm_q(1, 2); xfrm_q(1, 3);\nEND\nREPLACE 582 621\n      cp_wait<2>();\n      __syncthreads();\n      ld_B(1);\n      ld_A(1, 1);\n      mma_q(0, 0, 0);\n      mma_q(0, 0, 1);\n      mma_q(0, 0, 2);\n      mma_q(0, 0, 3);\n      mma_q(0, 1, 0);\n      mma_q(0, 1, 1);\n      mma_q(0, 1, 2);\n      mma_q(0, 1, 3);\n      __syncthreads();\n      cp_wait<1>();\n      __syncthreads();\n      ld_B(2);\n      ld_A(2, 0);\n      mma_q(1, 0, 0); xfrm_q(0, 0);\n      mma_q(1, 0, 1); xfrm_q(0, 1);\n      mma_q(1, 0, 2); xfrm_q(0, 2);\n      mma_q(1, 0, 3); xfrm_q(0, 3);\n      mma_q(1, 1, 0); xfrm_q(1, 0);\n      mma_q(1, 1, 1); xfrm_q(1, 1);\n      mma_q(1, 1, 2); xfrm_q(1, 2);\n      mma_q(1, 1, 3); xfrm_q(1, 3);\n      __syncthreads();\n      cp_wait<0>();\n      __syncthreads();\n      ld_B(3);\n      ld_A(3, 1);\n      mma_q(0, 0, 0); xfrm_q(0, 0);\n      mma_q(0, 0, 1); xfrm_q(0, 1);\n      mma_q(0, 0, 2); xfrm_q(0, 2);\n      mma_q(0, 0, 3); xfrm_q(0, 3);\n      mma_q(0, 1, 0); xfrm_q(1, 0);\n      mma_q(0, 1, 1); xfrm_q(1, 1);\n      mma_q(0, 1, 2); xfrm_q(1, 2);\n      mma_q(0, 1, 3); xfrm_q(1, 3);\n      __syncthreads();\n      cp_wait<0>();\n      __syncthreads();\n      mma_q(1, 0, 0); mma_q(1, 0, 1); mma_q(1, 0, 2); mma_q(1, 0, 3);\n      mma_q(1, 1, 0); mma_q(1, 1, 1); mma_q(1, 1, 2); mma_q(1, 1, 3);\n      __syncthreads();\n      cp_wait_all();\n      __syncthreads();\nEND\nREPLACE 624 633\n      float* scr = (float*)(smem + 2048);\n      if (wk == 1) {\n#pragma unroll\n        for (int nt = 0; nt < 8; nt++) {\n          int row = lane >> 2;\n          int col = nt * 8 + 2 * (lane & 3);\n          *(float2*)(scr + (wn * 8 + row) * 64 + col) = make_float2(acc[nt][0], acc[nt][1]);\n        }\n      }\nEND\nPrediction: moving the drain's per-block `xfrm_q` expansions off the drain steps whose next K-block does not exist (or is not loaded) into the immediately preceding step keeps the last four pre-HMMA decode slots filled, so ptxas stays at ≤120 regs / 0 spill and the drain step count of HMUL2/pair_raw instructions in the K-warp drops from 32/block to 0 on the final block, shaving the tail latency.\n\nEXHAUSTED",
+  "seconds": 4.036
+}

@@ -1,0 +1,31 @@
+{
+  "cases": [
+    "d40",
+    "d42",
+    "d42_u3",
+    "d44",
+    "d42_u3_scan",
+    "d102"
+  ],
+  "seeds": [
+    127081,
+    139133,
+    151019
+  ],
+  "samples": 11,
+  "calls": 32,
+  "inputs": {
+    "bench.py": "64c14c647a984982911b73073aad0b860bbdae8186413bee689eea6a234b7fd7",
+    "down.py": "84b84c4e13d8f250e25b0b51693f31988a1621620187682aab3677120de7fd1a",
+    "remote.sh": "441d3c29a5e69c1d9f0f64f038706a8c4ba08773b1112633061ab0098c8d0c29",
+    "leaderboard.py": "e9eae60ea85a0d9ff15b9ca95212dc9e4d09dd9e944330137b8560ebdb5178b0",
+    "d40.cu": "20fe46104f37bd9b4f0e2fc99c4d26d2136e1293c9f155c56509ef232de2d10e",
+    "d42.cu": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+    "d42_u3.cu": "d0d8e963ca141aca0373c5be1148e0e9f377fdbd139c9ed8a48e3b9cdd3bd138",
+    "d44.cu": "46a70d741f6cf3a0b513ad73e0e2f6a78a52762188ea484ce7cd596454168a2c",
+    "d42_u3_scan.cu": "fa965226cc7cc5af52561c7721999a1357275c8eb0019bfb2a43dafc6b247689",
+    "d102.cu": "5dbc9940c30c8ad05cc0b9fdbb71bf3af57fa0ab6322613da4704aeb20b91473",
+    "alias1.cu": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+    "alias2.cu": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff"
+  }
+}

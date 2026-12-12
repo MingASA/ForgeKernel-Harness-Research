@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 21,
+  "session": "1796523459172392568-5280.prompt.txt",
+  "commit": "ec2de6eba0806ab6e827c1df611d3a89d43a94ac",
+  "source": "d9472445776eec414118fe178a5c293775dce43bf13c3bae6f1dd47a1379beb0",
+  "last_status": 20,
+  "history": "f219218484d636ce1082a317b5dea1637f32d69c99a2a84bb89eef704ca759ee",
+  "case": "down-21-retire",
+  "sha256": "9ce5ced6a20ace4954542c95c03e7261c7cd4a5ea43007d0d61b6b8a12691d93",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:46.364671+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 12428,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1664,
+    "output_tokens": 1345,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 555 561\n    cp_wait<1>();  // stage 0 arrived; stage 1 stays in flight\n    __syncthreads();\n    fence_async_shared();\n    fill_raw(areg[0], smem + WGOFF, wg * 8192, 4, lw);\n    dequant_raw(areg[0], smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4);\nEND\nREPLACE 576 567\nEND\nREPLACE 578 601\n      // ---- fragment 0: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[0], acc[0], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: only the next fragment's LDS fill (packed fp4 words) ----\n      int woff1 = (s < 2) ? (wg * 8192 + 4096) : (wg * 2048 + 1024);\n      fill_raw(areg[1], wsm, woff1, nj, lw);\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[0], acc[0], scl);\n\n      // ---- dequant fragment 1 (outside the window) ----\n      int col1_0 = wg * 128 + 64 + m0;\n      dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n\n      // ---- late input-scale prefetch for stage s (moved off fragment 0's\n      //      window so that window carries only the packed-word fill) ----\n      {\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\n      // stage s's fragment-1 promotion needs this scale; redo fragment 0's\n      // promote with the correct values before fragment 1 is issued.\n      {\n        float fix[2 * (NREG / 4)];\n#pragma unroll\n        for (int v2 = 0; v2 < 2 * (NREG / 4); ++v2) fix[v2] = scl[v2];\n        promote_acc<NREG>(fin[0], acc[0], fix);\n      }\nEND\nREPLACE 610 634\n      // ---- CTA handoff: refill stage s+2, await stage s+1 and publish it ----\n      if (s + 1 < 3) {\n        if (s + 2 < 3) {\n          load_stage<BM>(smem, s + 2, inp, isc, wt, wst, e, n_tile, row_lo,\n                         valid, tid);\n        }\n        cp_commit();\n        cp_wait<1>();\n        __syncthreads();\n        fence_async_shared();\n      }\n\n      // ---- fragment 1: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\n\n      // ---- window: fragment 0 of stage s+1 ----\n      if (s + 1 < 3) {\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n      }\n      wgmma_wait<0>();\n      promote_acc<NREG>(fin[1], acc[1], scl);\n\n      // ---- dequant fragment 0 of stage s+1 ----\n      if (s + 1 < 3) {\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        dequant_raw(areg[0], smem + (s + 1) * STRIDE + BSOFF, wg * 128 + m0,\n                    wg * 128 + m0 + 8, njn);\n      }\nEND\nREPLACE 535 537\n    load_stage<BM>(smem, 0, inp, isc, wt, wst, e, n_tile, row_lo, valid, tid);\n    cp_commit();\n    load_stage<BM>(smem, 1, inp, isc, wt, wst, e, n_tile, row_lo, valid, tid);\n    cp_commit();\n    cp_wait<1>();\n    __syncthreads();\n    fence_async_shared();\n    fill_raw(areg[0], smem + WGOFF, wg * 8192, 4, lw);\n    dequant_raw(areg[0], smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4);\n    {\n      const float* sp = (float*)(smem + ASOFF) + 2 * t0;\n#pragma unroll\n      for (int v2 = 0; v2 < NREG / 4; ++v2) {\n        float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n        scl[2 * v2] = q.x;\n        scl[2 * v2 + 1] = q.y;\n      }\n    }\nEND\nREPLACE 552 554\n    uint32_t areg[2][4][4];\n    float scl[2 * (NREG / 4)];\nEND",
+  "seconds": 4.22
+}

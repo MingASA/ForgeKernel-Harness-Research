@@ -1,0 +1,41 @@
+{
+  "decision": "spill",
+  "base": {
+    "sha256": "20fe46104f37bd9b4f0e2fc99c4d26d2136e1293c9f155c56509ef232de2d10e",
+    "cubin": "c5c0b1fdcd9cae8f57138f1290041c431169fd1da726d15d11d8ebad49384d3f",
+    "size": 79720,
+    "regs": "128 80 20 16 12",
+    "seconds": 4.952,
+    "rc": 0
+  },
+  "variant": {
+    "sha256": "111179b44f84114dcbecbc34ff9dc47ad44dfcba98ab9f223b7aa7c68ee329ba",
+    "cubin": "02e29c653325285feddb79f34346a837b447a6a0f4cd5005d7755fa566ad2c35",
+    "size": 85096,
+    "regs": "128 106 20 16 12",
+    "seconds": 3.948,
+    "rc": 0
+  },
+  "resources": {
+    "_Z11down_kernelILi24EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16": [
+      128,
+      72
+    ],
+    "_Z11down_kernelILi8EEvPKhPKfS1_S1_S3_PKlP13__nv_bfloat16": [
+      106,
+      0
+    ],
+    "_Z4k_wtPKhPhl": [
+      20,
+      0
+    ],
+    "_Z5k_wstPKaS0_Phl": [
+      16,
+      0
+    ],
+    "_Z6k_sminPKaPfPa": [
+      12,
+      0
+    ]
+  }
+}

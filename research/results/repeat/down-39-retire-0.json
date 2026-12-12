@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 39,
+  "session": "1796547759941211992-20279.prompt.txt",
+  "commit": "0202963b447ee2d8bbd942a101981d3a54f7abfe",
+  "source": "9b7c61cf2470d5ee432d38fbbc685912f858048a3b5059b02a6bd50ad128afe0",
+  "last_status": 38,
+  "history": "758820d85ce46c39707f837c45a66ea13290ff218e8e49edb5b5c5ddb00db31e",
+  "case": "down-39-retire",
+  "sha256": "786e7280ff707010fe74583b9d7921d0d0ac93ea989d44c2152187aaf6ff80bf",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:47:28.356461+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "max_tokens",
+  "usage": {
+    "input_tokens": 240,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 15104,
+    "output_tokens": 24576,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 24576
+    }
+  },
+  "answer": "",
+  "seconds": 97.5
+}

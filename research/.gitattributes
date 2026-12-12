@@ -1,0 +1,3 @@
+# Unified diffs must retain their leading space on empty context lines.
+*.patch -whitespace
+*.diff -whitespace

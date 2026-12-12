@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 20,
+  "session": "1796522921950879906-4321.prompt.txt",
+  "commit": "4b62cdae00862fbd71fa274a83a1f1dc71a26da2",
+  "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+  "last_status": 19,
+  "history": "b0e4b261cb4e78e2046b502a1c72264d730ce5eaa6dcb2f7e2cfe888a99922f3",
+  "case": "down-20-standing",
+  "sha256": "58876312f01f2af21fd947d030ed8714fe891ee2c2c6e7a370b16260dfc7d7c8",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:47:30.172724+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 242,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13312,
+    "output_tokens": 13554,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 13304
+    }
+  },
+  "answer": "For the bM8 path, delaying the fragment-0 promotion until after the fragment-1 WGMMA issue keeps the same single outstanding chain but removes four FP32 promote instructions from the dequant-to-issue critical path, allowing those FMAs to execute under the fragment-1 async MMA window while bM24 keeps its spill-safe original order.\n\nREPLACE 594 604\n      wgmma_wait<0>();\n      if constexpr (BM != 8) promote_acc<NREG>(fin[0], acc[0], scl);\n\n      // ---- dequant fragment 1 (outside the window) ----\n      int col1_0 = wg * 128 + 64 + m0;\n      dequant_raw(areg[1], bsm, col1_0, col1_0 + 8, nj);\n\n      // ---- fragment 1: issue + commit ----\n      wgmma_fence();\n      issue_frag<BM>(areg[1], acc[1], act_addr, nj);\n      wgmma_commit();\n      if constexpr (BM == 8) promote_acc<NREG>(fin[0], acc[0], scl);\nEND",
+  "seconds": 61.864
+}

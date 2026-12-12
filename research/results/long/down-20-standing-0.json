@@ -1,0 +1,30 @@
+{
+  "task": "down",
+  "iteration": 20,
+  "session": "1796522921950879906-4321.prompt.txt",
+  "commit": "4b62cdae00862fbd71fa274a83a1f1dc71a26da2",
+  "source": "79cadc877d8906bf2483ef234ac107fae022cc226e5acb70dde124178eed3dff",
+  "last_status": 19,
+  "history": "b0e4b261cb4e78e2046b502a1c72264d730ce5eaa6dcb2f7e2cfe888a99922f3",
+  "case": "down-20-standing",
+  "sha256": "58876312f01f2af21fd947d030ed8714fe891ee2c2c6e7a370b16260dfc7d7c8",
+  "rep": 0,
+  "cap": 24576,
+  "mode": "high",
+  "started": "2026-12-12T03:40:02.377921+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 242,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 13312,
+    "output_tokens": 15251,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 14177
+    }
+  },
+  "answer": "Hoisting each warp-iteration's bsm scale-byte LDS into the WGMMA in-flight windows, packed into four registers, should let ptxas hide those shared-load latencies behind the async MMA and shorten the post-wait dequant/dependent-issue path without exceeding the register budget.\n\nREPLACE 228 240\n__device__ __forceinline__ void load_scale_raw(const uint8_t* bsm, int col0,\n                                               int col1, int nj,\n                                               uint32_t (&o)[4]) {\n#pragma unroll\n  for (int j = 0; j < 4; ++j) {\n    if (j < nj) {\n      o[j] = (uint32_t)bsm[j * 256 + col0] |\n             ((uint32_t)bsm[j * 256 + col1] << 8);\n    }\n  }\n}\n\n__device__ __forceinline__ void dequant_raw(uint32_t (&a)[4][4],\n                                            const uint32_t (&o)[4], int nj) {\n#pragma unroll\n  for (int j = 0; j < 4; ++j) {\n    if (j < nj) {\n      uint32_t op = o[j];\n      dq_word(a[j][0], op & 0xFFu, a[j][0], a[j][2]);\n      dq_word(a[j][1], op >> 8, a[j][1], a[j][3]);\n    }\n  }\n}\nEND\nREPLACE 553 554\n    uint32_t areg[2][4][4];\n    uint32_t oscale[4];\n    float scl[2 * (NREG / 4)];  // late input-scale prefetch (v2, v0)\nEND\nREPLACE 559 560\n    fill_raw(areg[0], smem + WGOFF, wg * 8192, 4, lw);\n    load_scale_raw(smem + BSOFF, wg * 128 + m0, wg * 128 + m0 + 8, 4,\n                   oscale);\n    dequant_raw(areg[0], oscale, 4);\nEND\nREPLACE 582 594\n      // ---- window: fragment 1's packed-word LDS fill, its scale-code LDS\n      //      prefetch, and the late input-scale prefetch ----\n      int woff1 = (s < 2) ? (wg * 8192 + 4096) : (wg * 2048 + 1024);\n      fill_raw(areg[1], wsm, woff1, nj, lw);\n      load_scale_raw(bsm, wg * 128 + 64 + m0, wg * 128 + 64 + m0 + 8, nj,\n                     oscale);\n      {\n        const float* sp = asmp + 2 * t0;\n#pragma unroll\n        for (int v2 = 0; v2 < NREG / 4; ++v2) {\n          float2 q = ld_shared_f2(sm_addr(sp + 8 * v2));\n          scl[2 * v2] = q.x;\n          scl[2 * v2 + 1] = q.y;\n        }\n      }\nEND\nREPLACE 597 599\n      // ---- dequant fragment 1 (outside the window) ----\n      dequant_raw(areg[1], oscale, nj);\nEND\nREPLACE 608 620\n      if (s + 1 < 3) {\n        cp_wait<0>();  // stage s+1 has arrived\n        __syncthreads();\n        fence_async_shared();\n        if (s + 2 < 3) {\n          load_stage<BM>(smem, s + 2, inp, isc, wt, wst, e, n_tile, row_lo,\n                         valid, tid);\n        }\n        cp_commit();\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        int woffn = ((s + 1) < 2) ? (wg * 8192) : (wg * 2048);\n        fill_raw(areg[0], smem + (s + 1) * STRIDE + WGOFF, woffn, njn, lw);\n        load_scale_raw(smem + (s + 1) * STRIDE + BSOFF, wg * 128 + m0,\n                       wg * 128 + m0 + 8, njn, oscale);\n      }\nEND\nREPLACE 625 629\n      if (s + 1 < 3) {\n        int njn = ((s + 1) < 2) ? 4 : 1;\n        dequant_raw(areg[0], oscale, njn);\n      }\nEND",
+  "seconds": 49.631
+}

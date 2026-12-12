@@ -1,0 +1,27 @@
+{
+  "task": "gate16",
+  "iteration": 22,
+  "session": "1796529593532857548-41236.prompt.txt",
+  "commit": "5105c5933526e39e936c6e1831f65c9e3b779d2b",
+  "source": "5303c21a79f12f501eaa7fd44893a026305da8b82e80f6156ca8400010f1d343",
+  "last_status": 21,
+  "history": "f60bda33156c3eb28b0aa759889f7aa2c8a8f9463374e1e5dd6ecdb8df06010d",
+  "case": "gate16-22-retire",
+  "sha256": "c7b9f91fcc3026e90a16ab8c7db0b52390df386b85590ed08d4b436726ea8f7e",
+  "rep": 1,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:56.772253+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 208,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16128,
+    "output_tokens": 641,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 516 523\n      auto mma_chunk = [&](int p, int t) {\n        const int c = t >> 2, q = t & 3;\n        mma16816(acc[2 * q][0], acc[2 * q][1], acc[2 * q][2], acc[2 * q][3],\n                 Ac[p][c][0], Ac[p][c][1], Ac[p][c][2], Ac[p][c][3],\n                 Bd[t & 3][0], Bd[t & 3][1]);\n        mma16816(acc[2 * q + 1][0], acc[2 * q + 1][1], acc[2 * q + 1][2],\n                 acc[2 * q + 1][3], Ac[p][c][0], Ac[p][c][1], Ac[p][c][2],\n                 Ac[p][c][3], Bd[t & 3][2], Bd[t & 3][3]);\n      };\nEND\nREPLACE 525 539\n      auto dec = [&](int pc, int pn, int L) {\n        const int bp = (L >= 8) ? pn : pc;   // chunk 8/9 are the next block's first two\n        const int LL = L & 7;\n        const int c = LL >> 2, q = LL & 3;\n        const uint4 w = Wn[bp][c];\n        const uint32_t ww = (q == 0) ? w.x : (q == 1) ? w.y : (q == 2) ? w.z : w.w;\n        const uint32_t sw = (q & 1) ? ((q < 2 ? sv[bp].x : sv[bp].y) >> 16)\n                                    : (q < 2 ? sv[bp].x : sv[bp].y);\n        const uint32_t s0 = scale_fold(sw & 0xFFu);\n        const uint32_t s1 = scale_fold((sw >> 8) & 0xFFu);\n        Bd[L & 3][0] = hmul2(pair_raw(ww << 12), s0);\n        Bd[L & 3][1] = hmul2(pair_raw(ww << 8), s0);\n        Bd[L & 3][2] = hmul2(pair_raw(ww << 4), s1);\n        Bd[L & 3][3] = hmul2(pair_raw(ww), s1);\n      };\nEND\nREPLACE 540 546\n      auto run8 = [&](int p, int pn) {\n#pragma unroll\n        for (int t = 0; t < 8; t++) {\n          mma_chunk(p, t);\n          dec(p, pn, t + 2);\n        }\n      };\nEND\nEND",
+  "seconds": 2.259
+}

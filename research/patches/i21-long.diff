@@ -1,0 +1,43 @@
+--- a/kernel.cu
++++ b/kernel.cu
+@@ -478,14 +478,23 @@
+   int tid = threadIdx.x;
+   for (int i = tid; i < 385; i += 256) offs_i[i] = (int)offsets[i];
+   __syncthreads();
+-  if (tid == 0) {
+-    int acc = 0;
+-    for (int e = 0; e < 384; ++e) {
+-      cum[e] = acc;
+-      int tk = offs_i[e + 1] - offs_i[e];
+-      acc += (tk + BM - 1) / BM;
+-    }
+-    cum[384] = acc;
++  if (tid < 32) {
++    int running = 0;
++#pragma unroll
++    for (int c = 0; c < 12; ++c) {
++      int e = c * 32 + tid;
++      int t = offs_i[e + 1] - offs_i[e];
++      t = (t + BM - 1) / BM;
++      int inc = t;
++#pragma unroll
++      for (int off = 1; off < 32; off <<= 1) {
++        int n = __shfl_up_sync(0xffffffffu, inc, off);
++        if (tid >= off) inc += n;
++      }
++      cum[e] = running + inc - t;
++      running += __shfl_sync(0xffffffffu, inc, 31);
++    }
++    if (tid == 0) cum[384] = running;
+   }
+   __syncthreads();
+ 
+@@ -565,7 +574,7 @@
+     // stage s+2) -> fragment 1 chain -> window (fragment 0 of stage s+1) ->
+     // wait -> promote -> next stage's fragment 0 dequant. Exactly one chain
+     // outstanding; the ALU dequant is never inside a chain's window.
+-#pragma unroll 1
++#pragma unroll 3
+     for (int s = 0; s < 3; ++s) {
+       uint8_t* sa = smem + s * STRIDE;
+       uint8_t* wsm = sa + WGOFF;

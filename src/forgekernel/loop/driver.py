@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import os
 import re
 import shlex
 import statistics
@@ -242,6 +243,10 @@ class LoopContext:
     # context note. Off per task via loop.toml [loop] reopen_in_place = false.
     reopen_in_place: bool = True
     reopen_note: str = ""
+    # Experimental. Trial history is scoped to this segment, like the directive.
+    g5_trial: bool = False
+    g5_start: int | None = None
+    confirmed_patch: bool = False
     g5_note: str = ""  # G5 in-segment reordering directive for the student (cleared with fresh_recipe)
     # A phase the price table read as exhausted and the diagnosis closed:
     # {"gate": "M1-gate", "phase": "M1", "note": <student-facing text>}. The
@@ -934,14 +939,30 @@ def render_prompt(template_path: Path, bindings: dict[str, str], extra: str = ""
 
 def _student_prompt(ctx: LoopContext, iter_no: int, probe_feedback: str = "") -> str:
     extra = f"\n\n## Driver context\n- This is iteration {iter_no}.\n"
-    if ctx.fresh_recipe:
+    g5_note = ctx.g5_note
+    tested = []
+    if ctx.g5_trial and g5_note and ctx.g5_start is not None:
+        from forgekernel.loop.hypothesis import guidance
+
+        segment = load_records(ctx.status_path)[ctx.g5_start:]
+        for r in _on_cluster(segment, ctx):
+            ms = gate_ms(r, ctx.gate_window)
+            if (r.iter < iter_no and r.reading_of is None and r.verdict == "KEEP"
+                    and r.correctness and ms is not None):
+                tested.append((r.iter, ms))
+        g5_note = guidance(g5_note, tested, timing_only=os.getenv("EXPERIMENT_NCU_DISABLED") == "1")
+        if tested:
+            g5_note += ("- Binding scope from the original diagnosis: "
+                        + ctx.g5_note.partition("locus = ")[2].partition(", direction:")[0]
+                        + " only. Keep all other paths unchanged.\n")
+    if ctx.fresh_recipe and not tested:
         extra += (f"- A new KB recipe was just certified into the KB: `{ctx.fresh_recipe}`, for the "
                   f"hardware interface your last segment got stuck on. **Read and apply it first** "
                   f"(it is GPU-probe certified and is the direct way past your current blocker).\n")
     if ctx.reopen_note:
         extra += ctx.reopen_note
-    if ctx.g5_note:
-        extra += ctx.g5_note
+    if g5_note:
+        extra += g5_note
     if ctx.phase_close:
         # Standing until the gate row lands: the phase's remaining levers were
         # priced null on the best tree, so walking them one iteration at a time
@@ -2369,8 +2390,11 @@ def run_inner_iteration(
     branch = f"{ctx.branch_prefix}-i{iter_no}"
     be.push_branch(branch)
     _log(f"iter {iter_no}: decision {record.decision_id} committed; evaluating on GPU…")
-    from candidate_ledger import evaluate_candidate
-    ev = parse_eval(evaluate_candidate(ctx, be, branch, sha, iter_no, record))
+    if os.environ.get("EXPERIMENT_LEDGER"):
+        from candidate_ledger import evaluate_candidate
+        ev = parse_eval(evaluate_candidate(ctx, be, branch, sha, iter_no, record))
+    else:
+        ev = parse_eval(be.submit_gpu(branch, "all"))
     ev = _enforce_single_ref(ctx, ev)
     ev = _enforce_prep_contract(ctx, ev)
     precision = _precision_reading(ctx, ev, iter_no)
@@ -2814,9 +2838,10 @@ def run_inner_loop(ctx: LoopContext, start_iter: int, *,
             return "budget"
         if iter_no - start_iter - free_rows >= ctx.max_iters:
             return "max_iters"
-        from candidate_ledger import budget_reached
-        if budget_reached():
-            return "candidate_budget"
+        if os.environ.get("EXPERIMENT_LEDGER"):
+            from candidate_ledger import budget_reached
+            if budget_reached():
+                return "candidate_budget"
         records = load_records(ctx.status_path)
         try:
             rec = run_inner_iteration(
@@ -8208,6 +8233,25 @@ def _judge_patch(ctx: LoopContext, pending: _PendingPatch) -> str:
     ratio_before = _best_ratio(_on_cluster(before_rows, ctx, cluster), ctx.gate_window)
     ratio_after = _best_ratio(_on_cluster(records[pending.records_before:], ctx, cluster),
                               ctx.gate_window)
+    if ctx.confirmed_patch and ctx.ref_in_job and ratio_before and ratio_after:
+        from forgekernel.loop.trial_evidence import confirmed_patch_ratios
+
+        def eligible(rows):
+            return [(r.iter, r.sha, _gate_ratio(r, ctx.gate_window))
+                    for r in _on_cluster(rows, ctx, cluster)
+                    if r.verdict == "KEEP" and r.correctness and _gate_ratio(r, ctx.gate_window)]
+
+        events = dict(ctx.paired_memo)
+        if ctx.paired_stop and ctx.paired_stop.get("sha"):
+            events[ctx.paired_stop["sha"]] = ctx.paired_stop
+        pair = confirmed_patch_ratios(
+            eligible(before_rows), eligible(records[pending.records_before:]), events,
+            cluster=cluster, window=ctx.gate_window, target=ctx.equivalence_ratio,
+            max_spread=_PAIRED_SPREAD_MAX)
+        if pair:
+            _log(f"meta: using confirmed ratios for {pair[2][:10]} and {pair[3][:10]} "
+                 f"(raw maxima {ratio_before:.4f}, {ratio_after:.4f})")
+            ratio_before, ratio_after = pair[:2]
     if ratio_before and ratio_after:
         improved = ratio_after > ratio_before * (1 + _PATCH_IMPROVE_EPS)
         reading = (f"same-job ratio {ratio_before:.4f} -> {ratio_after:.4f}; "
@@ -11538,6 +11582,7 @@ def run_two_layer(ctx: LoopContext, max_meta: int = 3) -> dict:
                 meta_steps += 1
                 ctx.fresh_recipe = meta.recipe
                 ctx.g5_note = meta.student_directive or ""
+                ctx.g5_start = len(load_records(ctx.status_path)) if ctx.g5_note else None
                 seg_green = True
                 start_iter = len(load_records(ctx.status_path))
                 continue
@@ -11707,6 +11752,7 @@ def run_two_layer(ctx: LoopContext, max_meta: int = 3) -> dict:
             # (a passive KB addition was ignored by the student in the live run).
             ctx.fresh_recipe = meta.recipe
             ctx.g5_note = meta.student_directive or ""
+            ctx.g5_start = len(load_records(ctx.status_path)) if ctx.g5_note else None
         else:  # a milestone patch is transactional; a KB addition is not
             ctx.fresh_recipe = None
             ctx.g5_note = ""

@@ -1,0 +1,27 @@
+{
+  "task": "down",
+  "iteration": 40,
+  "session": "1796548057398357541-21238.prompt.txt",
+  "commit": "c8c546725a8c6a91e1e524bf35435bd53d3d0c48",
+  "source": "8cbca1ea79afa5f591b602d318493d18bcbc645064996b081dc3f2679de13625",
+  "last_status": 39,
+  "history": "3150e3f6f241db64fa3e9bf2e811b354aef363cd0eb181ddd4ca5fab41581bd5",
+  "case": "down-40-standing",
+  "sha256": "b2331971c14615cd531c6aacf0d1c5bea669371c5488a3562b2cd095a2d8549d",
+  "rep": 1,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:38:41.482358+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 16498,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1447,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 294 313\ntemplate <int NREG, int NJ>\n__device__ __forceinline__ void promote_dequant(\n    float (&fin)[NREG], float (&acc)[NREG],\n    const float (&scl)[2 * (NREG / 4)], uint32_t (&a)[4][4],\n    const uint8_t* bsm, int col0, int col1) {\n  pin_acc<NREG>(acc);\n  constexpr int PER = NREG / NJ;\n#pragma unroll\n  for (int j = 0; j < NJ; ++j) {\n    const uint32_t o0 = bsm[j * 256 + col0];\n    const uint32_t o1 = bsm[j * 256 + col1];\n    dq_word(a[j][0], o0, a[j][0], a[j][2]);\n    dq_word(a[j][1], o1, a[j][1], a[j][3]);\n#pragma unroll\n    for (int u = 0; u < PER; ++u) {\n      const int v = j * PER + u;\n      fin[v] += acc[v] * scl[2 * (v >> 2) + (v & 1)];\n    }\n  }\n}\nEND\nREPLACE 456 500\ntemplate <int BM>\n__device__ __forceinline__ void load_stage(uint8_t* sm, int s,\n                                           const uint8_t* __restrict__ inp,\n                                           const float* __restrict__ isc,\n                                           const uint8_t* __restrict__ wt,\n                                           const uint8_t* __restrict__ wst,\n                                           int e, int n_tile, int row_lo,\n                                           int valid, int tid) {\n  constexpr int STRIDE = (BM == 8) ? 19456 : 21504;\n  constexpr int ACTB = BM * 128;\n  constexpr int WGOFF = ACTB;\n  constexpr int ASOFF = ACTB + 16384;\n  constexpr int BSOFF = ASOFF + 128;\n\n  uint8_t* sa = sm + s * STRIDE;\n\n  // packed weight fragment buffer first: its LDGSTS burst is the largest and\n  // benefits from being issued at the head of the segment.\n  long wbase = (long)(e * 20 + n_tile) * 36864;\n  const uint8_t* wsrc = wt + wbase + ((s == 0) ? 0 : ((s == 1) ? 16384 : 32768));\n  int wch = (s < 2) ? 1024 : 256;  // 16B chunks\n  uint8_t* wdst = sa + WGOFF;\n  for (int c = tid; c < wch; c += 256) {\n    cp_async_cg16(sm_addr(wdst + c * 16), wsrc + (size_t)c * 16, true);\n  }\n\n  // activation tile, [k16][row][16B] interleaved\n  int cpr = (s < 2) ? 8 : 2;  // 16B chunks per row\n  int nch = BM * cpr;\n  for (int c = tid; c < nch; c += 256) {\n    int row = c / cpr;\n    int j16 = c - row * cpr;\n    int kglob = s * 128 + j16 * 16;\n    bool ok = (row < valid);\n    const uint8_t* src = inp + (size_t)(row_lo + row) * 288 + kglob;\n    uint32_t dst = sm_addr(sa + j16 * BM * 16 + row * 16);\n    cp_async_ca16(dst, src, ok);\n  }\n\n  // weight scale codes (4 groups x 256 cols)\n  const uint8_t* ssrc = wst + ((long)(e * 20 + n_tile) * 3 + s) * 1024;\n  uint8_t* sdst = sa + BSOFF;\n  for (int c = tid; c < 64; c += 256) {\n    cp_async_ca16(sm_addr(sdst + c * 16), ssrc + (size_t)c * 16, true);\n  }\n\n  // input scales: one 4-byte cp.async.ca per padded row, issued in the same\n  // load_stage segment as the A/B/BS fills so it is covered by the stage wait;\n  // rows past the expert's range zero-fill through src-size = 0.\n  if (tid < BM) {\n    const float* src = isc + (size_t)(row_lo + tid) * 3 + s;\n    cp_async_ca4(sm_addr(sa + ASOFF) + (uint32_t)tid * 4u, src, tid < valid);\n  }\n}\nEND\nREPLACE 769 767\nEND\nREPLACE 770 781\n    // Readback: emit each 16 B granule as soon as its source half2 atoms are\n    // no longer needed by the reader for the *next* pass.  Because the writer\n    // for granule (tok, cc) touches only that granule's 16 B of the face and\n    // the readback here re-reads the swizzled (already written) location once\n    // per c, no cross-thread WAR exists inside a single pass (each thread's\n    // owned (tok = c>>5, cc = c&31) is disjoint).  We keep the single-pass\n    // form but issue the readback after publishing, with __syncthreads being\n    // the only ordering point, unchanged from the tree.\n    __syncthreads();\n    for (int c = tid; c < BM * 32; c += 256) {\n      int tok = c >> 5;\n      int cc = c & 31;  // 16 B granule in the 512 B row\n      if (tok < valid) {\n        int swz = cc ^ ((tok + rbase) & 7);\n        uint4 val = ld_shared_v4(red_addr + (uint32_t)tok * 512u +\n                                 (uint32_t)swz * 16u);\n        st_global_v4(out + (size_t)(row_lo + tok) * 5120 +\n                         (size_t)n_tile * 256 + cc * 8,\n                     val);\n      }\n    }\nEND\nREPLACE 768 768\nEND",
+  "seconds": 4.581
+}

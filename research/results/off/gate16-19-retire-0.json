@@ -1,0 +1,27 @@
+{
+  "task": "gate16",
+  "iteration": 19,
+  "session": "1796525071980197623-31665.prompt.txt",
+  "commit": "dadb235979b8caf54a08ef0c54b7f75944bd6ebc",
+  "source": "9a6b975112d2723c41618f66cbb3d571bf23599bb79134d0c636a46aa89687f2",
+  "last_status": 18,
+  "history": "c45893a64283b4e5e7df394ba458ee266a1a365ab10fe7e18eadf58fb29c9877",
+  "case": "gate16-19-retire",
+  "sha256": "c23e9844c79198f8ff94eaccd1c587617c2f5530e06356519b1a58f00db5a3de",
+  "rep": 0,
+  "cap": 6144,
+  "mode": "off",
+  "started": "2026-12-12T03:39:07.150555+00:00",
+  "errors": [],
+  "model": "deepseek-flash",
+  "stop": "end_turn",
+  "usage": {
+    "input_tokens": 227,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 16256,
+    "output_tokens": 262,
+    "service_tier": "standard"
+  },
+  "answer": "REPLACE 458 465\n    if (!BIG) {\n      // ---------------- MMA machine: 8 x 128 x 64, warps 2(N) x 2(K)\n      const int wn = warp & 1;\n      const int wk = warp >> 1;\n      const int kw = wk * 32;\n      // Warp-uniform lane base for the sbase/ldsm addressing is already tile\n      // invariant; additionally fold the per-block ldsm_x2 chunk selector to an\n      // immediate by noting kw>>3 is 0 (wk=0) or 4 (wk=1) and (lane>>3)&1 is 0/1.\n      const int lchunk0 = (kw >> 3) + ((lane >> 3) & 1);\nEND\nREPLACE 496 499\n#pragma unroll\n        for (int c = 0; c < 2; c++) {\n          const int lchunk = lchunk0 + 2 * c;\n          ldsm_x2(sm_addr(As + aoff(keybase, lane & 7, lchunk * 8)), A0n[c], A2n[c]);\n        }\nEND",
+  "seconds": 2.016
+}

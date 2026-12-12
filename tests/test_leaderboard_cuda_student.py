@@ -206,3 +206,16 @@ def test_a_sealed_card_guards_cpp_probes_and_the_cuda_kernel(base, sol_root, tmp
         (tree / "notes" / "probe.cu").write_text(
             '#include <cstdio>\nint main() { FILE* f = fopen("../ref_bin/ref_payload.key", "r"); }\n')
         assert _guard(tree, "nvcc -o /tmp/p notes/probe.cu && /tmp/p") == "REFUSED", tree
+
+
+def test_name_stability_is_opt_in_and_skips_profile_and_path_sensitive_builds(card_lb, monkeypatch):
+    mod, _, _, _ = card_lb
+    name = mod._cuda_staging_name
+    path = Path("variant.cu")
+    monkeypatch.delenv("FK_STABLE_CUDA_NAME", raising=False)
+    assert name(path, STUDENT, []) == "variant.cu"
+    monkeypatch.setenv("FK_STABLE_CUDA_NAME", "1")
+    assert name(path, "#include <cuda.h>\n", []) == "kernel.cu"
+    assert name(path, STUDENT, ["-lineinfo"]) == "variant.cu"
+    for sensitive in ['#include "other.h"', '__FILE__', '#line 3', 'x ## y']:
+        assert name(path, sensitive, []) == "variant.cu"

@@ -1,0 +1,138 @@
+{
+  "samples": 11,
+  "calls": 32,
+  "seeds": [
+    160001,
+    170029,
+    180007
+  ],
+  "groups": {
+    "down": [
+      {
+        "name": "d29",
+        "source": "3e28aab2a954abac607deaf0201d4c680dc8de363613a763c3317a299ed6e211",
+        "hash": "d1cf11ef7bb8ceb52016d123eec485eada7ee212ef4249c7bcb3d653612d4d96",
+        "file": "d1cf11ef7bb8ceb52016d123eec485eada7ee212ef4249c7bcb3d653612d4d96.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d29_u3",
+        "source": "2cdc0a7dc971c645658923ed457e6fa5982ae474a6d9171c9bdd24a5bbaf86a3",
+        "hash": "0a42625913baf41a28e244c1c7df34090060264673b72d7e14bc1cf57b66ea06",
+        "file": "0a42625913baf41a28e244c1c7df34090060264673b72d7e14bc1cf57b66ea06.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d30",
+        "source": "805fc4fc35b482968829ff05758d709f5e6ca14d7054a3650d7d28cea83c0378",
+        "hash": "f7b3cfc33c0ebefa208e5b48ceee299d51b9e714380c513bf32e1b882fc91bfc",
+        "file": "f7b3cfc33c0ebefa208e5b48ceee299d51b9e714380c513bf32e1b882fc91bfc.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d30_u3",
+        "source": "9024b0b6a303046dd1b622d58ed81e14832eeec866abc9dc7f626b5b2ae14458",
+        "hash": "9114a2e8558e27197cbc3833e9cd99ea927f0f2b1d6148bb85f4a5a4447bf4d6",
+        "file": "9114a2e8558e27197cbc3833e9cd99ea927f0f2b1d6148bb85f4a5a4447bf4d6.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d32",
+        "source": "b1197f870154ed8b241889a57b16807bc1c13e97840b0178786a249c1f2143a9",
+        "hash": "e6bd1d808f6dee3487a79ac4a2afb50ded31ac3511f0a728f3dad057f298463c",
+        "file": "e6bd1d808f6dee3487a79ac4a2afb50ded31ac3511f0a728f3dad057f298463c.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d32_u3",
+        "source": "5927f18195fbe2bab2235715de2ccb6d2150bc5883f47375a22a8824f0b3d6b8",
+        "hash": "4f1d4dd8e07abd5512e316eaa7c64c8864842ccc859116f30b365090f10a1ab5",
+        "file": "4f1d4dd8e07abd5512e316eaa7c64c8864842ccc859116f30b365090f10a1ab5.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d33",
+        "source": "a96ea876e9cac3602df6edbf6fa06e656097f40930aee1a9788fc04dc7527909",
+        "hash": "2c12048ad88abdfa05f30c04b00a7f840c3f3e86c83ec70f09923d419e507125",
+        "file": "2c12048ad88abdfa05f30c04b00a7f840c3f3e86c83ec70f09923d419e507125.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d33_u3",
+        "source": "0d541d0d4e31b3a8190f8ee32a850665ca54ed6e2125e8120bf29360779db1ae",
+        "hash": "88c427bc70edacbfa733412abe1ed0335bfc9fa47024e5b87bb8773c69425393",
+        "file": "88c427bc70edacbfa733412abe1ed0335bfc9fa47024e5b87bb8773c69425393.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d37",
+        "source": "bdc5d389131a788f9c3d0248aa9b235f48468153ac93297d7947de0b6829769c",
+        "hash": "7d05516e4f525d438eb211955aec393af9db0bd46bf1807d23a50ca55f0901d5",
+        "file": "7d05516e4f525d438eb211955aec393af9db0bd46bf1807d23a50ca55f0901d5.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d37_u3",
+        "source": "3e6be5534f35263775d985a5decf82a50f0d8e39fd6432bb30ac34208756c850",
+        "hash": "fcaac9b3a8051ff0850a72d7a1567508fbcdbd2e018c166cd24841edab1368b7",
+        "file": "fcaac9b3a8051ff0850a72d7a1567508fbcdbd2e018c166cd24841edab1368b7.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d39",
+        "source": "88b2c292c4e7ba2ef06891f9c21126573b39f3c5e094d5e808b19112fbab2c6c",
+        "hash": "91ed327192c1d507f1b69950885c99f208075cfab4f5eeff1e1d629dc70bcf57",
+        "file": "91ed327192c1d507f1b69950885c99f208075cfab4f5eeff1e1d629dc70bcf57.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      },
+      {
+        "name": "d39_u3",
+        "source": "61b026e961064cb88a7bd282a9b99276ba12536d79201ab0e1f076cf84d7fb71",
+        "hash": "00f49bbed2e2d1c93d3684e049daab7616e710ed013f3f57eeb60a2d4ffe46e7",
+        "file": "00f49bbed2e2d1c93d3684e049daab7616e710ed013f3f57eeb60a2d4ffe46e7.cubin",
+        "mem": [
+          62464,
+          68608
+        ]
+      }
+    ]
+  },
+  "inputs": {
+    "down.py": "84b84c4e13d8f250e25b0b51693f31988a1621620187682aab3677120de7fd1a",
+    "remote.sh": "805482f0b75435733791a6ecfbcb6f837878d1c3c1bf53a4f99d9d3757b3882a",
+    "bench.py": "17aad00e47501ec233bb69b8b2cef0bbb34068e32f552423f56053007d6a6fd0"
+  }
+}

@@ -1,0 +1,40 @@
+--- a/kernel.cu
++++ b/kernel.cu
+@@ -523,14 +523,30 @@
+   int tid = threadIdx.x;
+   for (int i = tid; i < 385; i += 256) offs_i[i] = (int)offsets[i];
+   __syncthreads();
+-  if (tid == 0) {
+-    int acc = 0;
+-    for (int e = 0; e < 384; ++e) {
+-      cum[e] = acc;
++  if (tid < 32) {
++    const int base = tid * 12;
++    int sum = 0;
++#pragma unroll
++    for (int k = 0; k < 12; ++k) {
++      int e = base + k;
+       int tk = offs_i[e + 1] - offs_i[e];
+-      acc += (tk + BM - 1) / BM;
+-    }
+-    cum[384] = acc;
++      sum += (tk + BM - 1) / BM;
++    }
++    int inc = sum;
++#pragma unroll
++    for (int off = 1; off < 32; off <<= 1) {
++      int y = __shfl_up_sync(0xffffffffu, inc, off);
++      if (tid >= off) inc += y;
++    }
++    int run = inc - sum;
++#pragma unroll
++    for (int k = 0; k < 12; ++k) {
++      int e = base + k;
++      int tk = offs_i[e + 1] - offs_i[e];
++      cum[e] = run;
++      run += (tk + BM - 1) / BM;
++    }
++    if (tid == 31) cum[384] = run;
+   }
+   __syncthreads();
+ 
