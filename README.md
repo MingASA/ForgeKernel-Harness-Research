@@ -1,3 +1,22 @@
+# ForgeKernel Agent Harness 研究
+
+本仓库研究如何在保持基座模型不变的前提下，减少算子寻优所需的轮次、时间和 Token。第一阶段以三条完整优化轨迹为起点，分析平台期、Teacher 与 Student 的交接，以及编译和真机证据如何改变下一步决策。
+
+**[阅读阶段报告](research/REPORT.md)** · [复现说明](research/README.md) · [实验登记](research/PROTOCOL.md) · [H200 实测数据](research/results/gpu.csv) · [候选补丁](research/patches/)
+
+[交互图表](research/explore.html)可从文件页下载后用浏览器离线打开。图表包含按形状和种子拆分的实验对照。汇总结果与模型可见回答位于 [research/results](research/results/)。重建封包时需要另备原实验归档。
+
+| 专题 | 核心问题 |
+|---|---|
+| [模型交接与决策](research/handoff/README.md) | 为什么同一次复验能触发达标停止，又在补丁裁决时回滚？ |
+| [局部探针与编译](research/probes/README.md) | 未改变的执行路径如何影响排名，哪些构建可以复用？ |
+| [论文与公开实现](research/literature/README.md) | 如何利用编译反馈、搜索分支和动态推理预算？ |
+| [分阶段计时回放](research/literature/SHADOW.md) | 首测预算相同时，应该保留多少形状和输入组？ |
+
+实验基于 [OpenBMB/ForgeKernel](https://github.com/OpenBMB/ForgeKernel/tree/b2c8ae8510e02c28576808910a6b8827721ab7dc)。研究快照保存在 [research/plateau-evidence](https://github.com/MingASA/ForgeKernel-Harness-Research/tree/research/plateau-evidence)。当前 H200 结果只支持局部干预，尚未验证完整寻优预算能否降至基线的 80%。以下保留上游项目说明。
+
+---
+
 <div align="center">
 
 # ForgeKernel: Self-Evolving Kernels Catching and Surpassing Experts and Agents
