@@ -108,3 +108,5 @@ python research/full_run.py fresh-cross --replicate
 python -m pytest -q -p research.recon_latency --deselect tests/test_correctness_monitor.py::test_load_entry_hands_the_kernel_to_the_monitor_hook --deselect tests/test_launch.py::test_deny_urls_and_modules_reach_the_policy_the_guards_and_the_fence
 python -m pytest -q tests/test_trial_evidence.py tests/test_leaderboard_cuda_student.py tests/test_correctness_monitor.py::test_load_entry_hands_the_kernel_to_the_monitor_hook tests/test_launch.py::test_deny_urls_and_modules_reach_the_policy_the_guards_and_the_fence research/handoff research/probes research/literature research/test_challenge.py
 ```
+
+[中断后的资源检查](results/checks/availability.log)逐次记录 UTC 与 dev2 各张卡的已用 MiB，空行表示当次没有获取有效设备数据。此文件只用于解释为什么没有继续占用设备。未配置后续后台任务。
